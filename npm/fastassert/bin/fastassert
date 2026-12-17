@@ -2,7 +2,8 @@
 'use strict';
 // fastassert npm launcher (cli#6). npm has no install scripts here on purpose (a download script
 // would trip our own supply-chain rule), so the binary arrives as an optional dependency,
-// @fastassert/mcp-cli-<goos>-<goarch>, and this file runs it. It must be invisible: argv is
+// @fastassert/mcp-cli-<os>-<cpu> (npm's os and cpu names: linux|darwin, x64|arm64), and this
+// file runs it. It must be invisible: argv is
 // passed as given (no shell), stdio is inherited, SIGINT/SIGTERM/SIGHUP are forwarded to the
 // binary, and the binary's exit code or signal becomes ours, so a failed gate can never turn into
 // exit 0. A SIGKILL to this process cannot be forwarded (a stated limit).
@@ -12,13 +13,11 @@ const os = require('node:os');
 const { createRequire } = require('node:module');
 const { spawn } = require('node:child_process');
 
-const GOOS = { darwin: 'darwin', linux: 'linux' };
-const GOARCH = { x64: 'amd64', arm64: 'arm64' };
+const OS = new Set(['darwin', 'linux']);
+const CPU = new Set(['x64', 'arm64']);
 
 function platformPackage(platform, arch) {
-  const goos = GOOS[platform];
-  const goarch = GOARCH[arch];
-  return goos && goarch ? `@fastassert/mcp-cli-${goos}-${goarch}` : null;
+  return OS.has(platform) && CPU.has(arch) ? `@fastassert/mcp-cli-${platform}-${arch}` : null;
 }
 
 function message(kind, name) {

@@ -5,7 +5,7 @@
 # npm-publish.yml runs this only after the release's archives have passed check-dist.sh, cosign
 # and attestation verification, so npm ships exactly the signed bytes. Output, in OUT:
 #
-#   @fastassert/mcp-cli-<goos>-<goarch>  one per archive: bin/fastassert (0755) from that archive,
+#   @fastassert/mcp-cli-<goos>-<cpu>     one per archive: bin/fastassert (0755) from that archive,
 #                                        os/cpu set so npm installs only the matching one, no bin
 #                                        field, no scripts, preferUnplugged (Yarn PnP)
 #   fastassert                           npm/fastassert (the launcher), with the version and exact
@@ -38,15 +38,17 @@ rm -f "$OUT"/*.tgz
 mkdir -p "$OUT/pkg"
 OUT="$(cd "$OUT" && pwd)"
 
+NAMES="" # the platform package names, for the wrapper's optionalDependencies
 for p in $PLATFORMS; do
   goos="${p%_*}"; goarch="${p#*_}"
   case "$goarch" in amd64) cpu=x64 ;; *) cpu="$goarch" ;; esac
-  dir="$OUT/pkg/mcp-cli-${goos}-${goarch}"
+  dir="$OUT/pkg/mcp-cli-${goos}-${cpu}"
+  NAMES="${NAMES:+$NAMES }@fastassert/mcp-cli-${goos}-${cpu}"
   mkdir -p "$dir/bin"
   tar -xzf "$DIST/fastassert_${TAG}_${p}.tar.gz" -C "$dir/bin" fastassert || die "cannot extract fastassert for $p"
   chmod 0755 "$dir/bin/fastassert"
   cp "$ROOT/LICENSE" "$dir/LICENSE"
-  NAME="@fastassert/mcp-cli-${goos}-${goarch}" GOOS_="$goos" CPU="$cpu" VERSION="$VERSION" REPO_URL="$REPO_URL" \
+  NAME="@fastassert/mcp-cli-${goos}-${cpu}" GOOS_="$goos" CPU="$cpu" VERSION="$VERSION" REPO_URL="$REPO_URL" \
     node -e '
       const e = process.env;
       const pkg = {
@@ -68,14 +70,14 @@ cp "$WRAPPER/bin/fastassert" "$wrap/bin/fastassert"
 chmod 0755 "$wrap/bin/fastassert"
 cp "$WRAPPER/README.md" "$wrap/README.md"
 cp "$ROOT/LICENSE" "$wrap/LICENSE"
-VERSION="$VERSION" PLATFORMS="$PLATFORMS" node -e '
+VERSION="$VERSION" NAMES="$NAMES" node -e '
   const fs = require("fs");
   const e = process.env;
   const pkg = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
   pkg.version = e.VERSION;
   pkg.optionalDependencies = {};
-  for (const p of e.PLATFORMS.split(" ").sort()) {
-    pkg.optionalDependencies["@fastassert/mcp-cli-" + p.replace("_", "-")] = e.VERSION;
+  for (const n of e.NAMES.split(" ").sort()) {
+    pkg.optionalDependencies[n] = e.VERSION;
   }
   fs.writeFileSync(process.argv[2], JSON.stringify(pkg, null, 2) + "\n");
 ' "$WRAPPER/package.json" "$wrap/package.json"

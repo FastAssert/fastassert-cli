@@ -172,11 +172,12 @@ test('a development wrapper (0.0.0-dev) runs any platform version', { skip: !HOS
 });
 
 test('platformPackage and the unsupported message (WSL, v0.1.x)', () => {
-  assert.equal(platformPackage('linux', 'x64'), '@fastassert/mcp-cli-linux-amd64');
+  assert.equal(platformPackage('linux', 'x64'), '@fastassert/mcp-cli-linux-x64');
   assert.equal(platformPackage('linux', 'arm64'), '@fastassert/mcp-cli-linux-arm64');
-  assert.equal(platformPackage('darwin', 'x64'), '@fastassert/mcp-cli-darwin-amd64');
+  assert.equal(platformPackage('darwin', 'x64'), '@fastassert/mcp-cli-darwin-x64');
   assert.equal(platformPackage('darwin', 'arm64'), '@fastassert/mcp-cli-darwin-arm64');
-  for (const [p, a] of [['win32', 'x64'], ['linux', 'ia32'], ['freebsd', 'x64'], ['darwin', 'ppc64']]) {
+  for (const [p, a] of [['win32', 'x64'], ['linux', 'ia32'], ['freebsd', 'x64'], ['darwin', 'ppc64'],
+    ['constructor', 'x64'], ['linux', '__proto__'], ['linux', 'amd64'], ['Linux', 'x64']]) {
     assert.equal(platformPackage(p, a), null, `${p}/${a}`);
   }
   const m = message('unsupported', 'win32/x64');
