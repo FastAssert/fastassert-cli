@@ -43,7 +43,7 @@ actionlint:
 
 # The installer: shellcheck clean, and its offline test suite (fakes on PATH, no network).
 shellcheck:
-	shellcheck install.sh install_test.sh scripts/check-readme.sh scripts/check-readme-test.sh scripts/precision/run-a.sh scripts/precision/labellers/run-labellers.sh scripts/release/*.sh
+	shellcheck install.sh install_test.sh scripts/check-readme.sh scripts/check-readme-test.sh scripts/check-prereg.sh scripts/precision/run-a.sh scripts/precision/labellers/run-labellers.sh scripts/release/*.sh
 
 installer:
 	bash install_test.sh
@@ -64,6 +64,7 @@ precision:
 	python3 -I -B -m unittest discover -s scripts/precision
 	python3 -I -B scripts/precision/harness.py check
 	bash -n scripts/precision/run-a.sh
+	sh scripts/check-prereg.sh
 
 # The release pipeline's own checks (cli#6): the asset contract and its hostile cases, no network.
 release-test:

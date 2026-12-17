@@ -1,0 +1,2 @@
+# The pre-registration copies are hashed byte for byte (scripts/check-prereg.sh): never convert line endings.
+docs/precision/v0.1/preregistration/*.md -text
