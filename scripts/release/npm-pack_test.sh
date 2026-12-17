@@ -35,7 +35,7 @@ test_packs_five_tarballs() {
   local n; n="$(find "$TEST_ROOT/out" -maxdepth 1 -name '*.tgz' | wc -l | tr -d ' ')"
   [ "$n" = 5 ] || fail "expected 5 tarballs, got $n" "$(ls "$TEST_ROOT/out")"
   [ -f "$TEST_ROOT/out/fastassert-9.9.9.tgz" ] || fail "no wrapper tarball" "$(ls "$TEST_ROOT/out")"
-  [ -f "$TEST_ROOT/out/fastassert-mcp-cli-linux-amd64-9.9.9.tgz" ] || fail "no linux-amd64 tarball" "$(ls "$TEST_ROOT/out")"
+  [ -f "$TEST_ROOT/out/fastassert-mcp-cli-linux-x64-9.9.9.tgz" ] || fail "no linux-x64 tarball" "$(ls "$TEST_ROOT/out")"
 }
 test_platform_binary_mode_0755() {
   packed
@@ -61,7 +61,7 @@ test_versions_are_the_tag() {
 test_optional_dependencies_exact() {
   packed
   [ "$(pkgjson "$TEST_ROOT/out/fastassert-9.9.9.tgz" 'JSON.stringify(p.optionalDependencies)')" = \
-    '{"@fastassert/mcp-cli-darwin-amd64":"9.9.9","@fastassert/mcp-cli-darwin-arm64":"9.9.9","@fastassert/mcp-cli-linux-amd64":"9.9.9","@fastassert/mcp-cli-linux-arm64":"9.9.9"}' ] \
+    '{"@fastassert/mcp-cli-darwin-arm64":"9.9.9","@fastassert/mcp-cli-darwin-x64":"9.9.9","@fastassert/mcp-cli-linux-arm64":"9.9.9","@fastassert/mcp-cli-linux-x64":"9.9.9"}' ] \
     || fail "optionalDependencies: $(pkgjson "$TEST_ROOT/out/fastassert-9.9.9.tgz" 'JSON.stringify(p.optionalDependencies)')"
 }
 test_wrapper_has_bin_and_launcher() {
@@ -77,7 +77,7 @@ test_platform_has_no_bin_field() {
 }
 test_platform_os_cpu() {
   packed
-  [ "$(pkgjson "$TEST_ROOT/out/fastassert-mcp-cli-linux-amd64-9.9.9.tgz" 'p.os+"/"+p.cpu+"/"+p.preferUnplugged')" = "linux/x64/true" ] || fail "linux-amd64 os/cpu"
+  [ "$(pkgjson "$TEST_ROOT/out/fastassert-mcp-cli-linux-x64-9.9.9.tgz" 'p.os+"/"+p.cpu+"/"+p.preferUnplugged')" = "linux/x64/true" ] || fail "linux-x64 os/cpu"
   [ "$(pkgjson "$TEST_ROOT/out/fastassert-mcp-cli-darwin-arm64-9.9.9.tgz" 'p.os+"/"+p.cpu')" = "darwin/arm64" ] || fail "darwin-arm64 os/cpu"
 }
 test_repository_url_in_all() {
