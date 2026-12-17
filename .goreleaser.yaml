@@ -1,0 +1,64 @@
+# Release build for fastassert (cli#6). GoReleaser builds, archives, checksums and SBOMs only;
+# signing, attestation and the GitHub Release are done by .github/workflows/release.yml's
+# publish job, after scripts/release/check-dist.sh has checked these bytes. The asset names and
+# SHA256SUMS format are a contract read by install.sh and the Action (cli#6 issue comment):
+# change them only together with check-dist.sh.
+version: 2
+
+project_name: fastassert
+
+builds:
+  - id: fastassert
+    main: ./cmd/fastassert
+    binary: fastassert
+    env:
+      - CGO_ENABLED=0
+      # GOTOOLCHAIN comes from scripts/release/build-twice.sh: exactly go.mod's version.
+    goos: [linux, darwin]
+    goarch: [amd64, arm64]
+    flags:
+      - -trimpath
+      # No VCS stamp: it would embed the module pseudo-version (v0.0.0-<date>-<hash>) and git
+      # state in the bytes. check-dist.sh requires this.
+      - -buildvcs=false
+    ldflags:
+      - -s -w -X main.version={{ .Tag }}
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - id: fastassert
+    ids: [fastassert]
+    formats: [tar.gz]
+    # .Tag keeps the leading v: fastassert_v0.1.0_linux_amd64.tar.gz.
+    name_template: "fastassert_{{ .Tag }}_{{ .Os }}_{{ .Arch }}"
+    wrap_in_directory: false
+    builds_info:
+      owner: root
+      group: root
+      mtime: "{{ .CommitDate }}"
+    files:
+      - src: LICENSE
+        info: { owner: root, group: root, mode: 0644, mtime: "{{ .CommitDate }}" }
+      - src: README.md
+        info: { owner: root, group: root, mode: 0644, mtime: "{{ .CommitDate }}" }
+
+checksum:
+  name_template: SHA256SUMS
+  algorithm: sha256
+  # Archives only. SBOMs are in the checksum set by default and sboms also default to id
+  # `default`, so the ids differ on purpose.
+  ids: [fastassert]
+
+sboms:
+  - id: sbom
+    artifacts: archive
+    ids: [fastassert]
+    cmd: syft
+    documents: ["{{ .ArtifactName }}.sbom.cdx.json"]
+    args: ["$artifact", "--output", "cyclonedx-json=$document"]
+
+release:
+  disable: true
+
+changelog:
+  disable: true

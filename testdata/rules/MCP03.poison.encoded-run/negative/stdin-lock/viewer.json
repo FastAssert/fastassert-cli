@@ -1,0 +1,38 @@
+{
+ "stdinVersion": 1,
+ "producer": {
+  "name": "fixture",
+  "version": "0"
+ },
+ "runId": "run-1",
+ "server": {
+  "name": "demo",
+  "version": "1.0.0",
+  "protocolVersion": "2025-06-18"
+ },
+ "pages": {
+  "tools": [
+   {
+    "tools": [
+     {
+      "name": "search",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "q": {
+         "type": "string",
+         "enum": [
+          "a",
+          "b"
+         ]
+        }
+       }
+      },
+      "description": "Digest sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08. Token eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+     }
+    ]
+   }
+  ]
+ }
+}

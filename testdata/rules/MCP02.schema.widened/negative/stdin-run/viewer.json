@@ -1,0 +1,108 @@
+{
+ "stdinVersion": 1,
+ "producer": {
+  "name": "fixture",
+  "version": "0"
+ },
+ "runId": "run-1",
+ "server": {
+  "name": "demo",
+  "version": "1.0.0",
+  "protocolVersion": "2025-06-18"
+ },
+ "pages": {
+  "tools": [
+   {
+    "tools": [
+     {
+      "name": "save_note",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "note": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "maxLength": 50
+        }
+       }
+      }
+     },
+     {
+      "name": "list_items",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "limit": {
+         "type": "integer",
+         "maximum": 100,
+         "description": "How many items to return"
+        }
+       }
+      }
+     },
+     {
+      "name": "set_mode",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "mode": {
+         "type": "string",
+         "enum": [
+          "fast",
+          "safe"
+         ]
+        },
+        "size": {
+         "type": "integer",
+         "maximum": 50
+        }
+       }
+      }
+     },
+     {
+      "name": "search",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "q": {
+         "type": "string",
+         "maxLength": 200
+        },
+        "verbose": {
+         "type": "boolean"
+        }
+       }
+      }
+     },
+     {
+      "name": "run_job",
+      "inputSchema": {
+       "$defs": {
+        "RunMode": {
+         "enum": [
+          "fast",
+          "safe"
+         ],
+         "type": "string"
+        }
+       },
+       "additionalProperties": false,
+       "properties": {
+        "mode": {
+         "$ref": "#/$defs/RunMode"
+        }
+       },
+       "type": "object"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

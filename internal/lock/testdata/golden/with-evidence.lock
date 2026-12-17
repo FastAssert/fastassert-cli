@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "method": "dump",
+  "roles": [
+    "viewer"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "a",
+      "inputSchema": {}
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "ruleId": "MCP03.poison.description-truncated",
+      "kind": "tools",
+      "key": "a",
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "ruleId": "MCP03.poison.tool-name-invalid",
+      "kind": "tools",
+      "key": "bad name",
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000002"
+    },
+    {
+      "role": "viewer",
+      "view": "repos",
+      "ruleId": "SURFACE.pagination-unbounded",
+      "kind": "tools",
+      "key": ""
+    }
+  ],
+  "views": []
+}

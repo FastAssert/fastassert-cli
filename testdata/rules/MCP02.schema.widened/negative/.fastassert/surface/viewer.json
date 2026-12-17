@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "role": "viewer",
+  "view": "default",
+  "runId": "run-1",
+  "producer": {
+    "name": "fixture",
+    "version": "0"
+  },
+  "server": {
+    "name": "demo",
+    "protocolVersion": "2025-06-18",
+    "version": "1.0.0"
+  },
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "list_items",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "How many items to return",
+            "maximum": 100,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "run_job",
+      "inputSchema": {
+        "$defs": {
+          "RunMode": {
+            "enum": [
+              "fast",
+              "safe"
+            ],
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "$ref": "#/$defs/RunMode"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "save_note",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "maxLength": 50,
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "search",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "q": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "verbose": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "set_mode",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "enum": [
+              "fast",
+              "safe"
+            ],
+            "type": "string"
+          },
+          "size": {
+            "maximum": 50,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": []
+}

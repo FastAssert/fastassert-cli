@@ -1,0 +1,5 @@
+role-removed role="admin" view="" key="" fields=[] line=9
+role-added role="ops" view="" key="" fields=[] line=7
+tool-removed role="admin" view="default" key="c" fields=[] line=21
+tool-added role="ops" view="default" key="o" fields=[] line=30
+evidence-removed role="admin" view="default" key="c" fields=[] line=34 old="MCP03.poison.description-truncated","tools","sha256:0000000000000000000000000000000000000000000000000000000000000001"

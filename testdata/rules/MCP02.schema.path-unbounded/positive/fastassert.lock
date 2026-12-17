@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "demo",
+    "protocolVersions": [
+      "2025-06-18"
+    ]
+  },
+  "roles": [
+    "viewer"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "open_entry",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "handle": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "file",
+                "type": "string"
+              },
+              "path": {
+                "maxLength": 256,
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "read_data",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "pattern": "^/srv/data/.*",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "read_file",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "read_many",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "files": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

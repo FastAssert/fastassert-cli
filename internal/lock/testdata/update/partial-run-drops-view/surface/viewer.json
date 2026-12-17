@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "role": "viewer",
+  "view": "default",
+  "runId": "run1",
+  "producer": {
+    "name": "test",
+    "version": "1"
+  },
+  "server": {
+    "name": "demo",
+    "protocolVersion": "2025-06-18",
+    "version": "1.0"
+  },
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "extra",
+      "inputSchema": {}
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "list_repos",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": []
+}

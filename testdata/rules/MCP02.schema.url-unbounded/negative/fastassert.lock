@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "demo",
+    "protocolVersions": [
+      "2025-06-18"
+    ]
+  },
+  "roles": [
+    "viewer"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "fetch",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "format": "uri",
+            "pattern": "^https://api\\.example\\.com/",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

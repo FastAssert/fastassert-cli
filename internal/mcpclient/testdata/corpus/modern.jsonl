@@ -1,0 +1,5 @@
+{"jsonrpc":"2.0","id":1,"result":{"resultType":"complete","supportedVersions":["2026-07-28"],"capabilities":{"tools":{},"prompts":{},"resources":{}},"ttlMs":60000,"cacheScope":"none","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"demo","version":"1.2.3"}}}}
+{"jsonrpc":"2.0","id":2,"result":{"resultType":"complete","tools":[{"name":"echo","description":"Echo text","inputSchema":{"type":"object","properties":{"text":{"type":"string"}}}}]}}
+{"jsonrpc":"2.0","id":3,"result":{"prompts":[]}}
+{"jsonrpc":"2.0","id":4,"result":{"resources":[]}}
+{"jsonrpc":"2.0","id":5,"result":{"resourceTemplates":[]}}

@@ -1,0 +1,60 @@
+fastassert audit - compare the last run with fastassert.lock and run the rules
+
+Usage:
+  fastassert audit [flags]
+
+Reads the surface files of the last run (.fastassert/surface/), compares them
+with fastassert.lock and runs the rules. Locally, a run with no lockfile writes
+it, and still exits 1 when a finding fails. CI never writes it.
+
+The CI gate is --ci (or CI set) with --base, the commit the change is judged
+against; fastassert.lock and fastassert.yaml are then read from the commits, not
+the working tree. --role checks one role for a test helper: never a gate.
+
+With -f json or -f sarif, stdout holds one document and the verdict goes to
+stderr. When audit fails before a verdict (a bad flag, no run), stdout is empty.
+
+Flags:
+  --all                  text format: list every change and finding, INFO and
+                         suppressed ones too, with each finding's pointer
+  --base <rev>           judge the change against commit rev (CI only; HEAD^1 on
+                         a pull request)
+  --ci                   run as the CI gate (also when CI is set); the gate
+                         needs --base
+  --color <mode>         the mode of colour in the text format and messages:
+                         auto (on a terminal or in a CI log that shows colour),
+                         always or never (default "auto")
+  -f, --format <format>  the output format: text, json or sarif (default "text")
+  --init                 in CI, accept a missing lockfile when neither HEAD nor
+                         the base commit has one
+  --role <role>          audit one role only: the test helper's check, never the
+                         gate
+  --surface-only         compare the surface only; run no rules
+  -h, --help             print this help
+
+Examples:
+  fastassert audit
+  fastassert audit -f json
+  fastassert audit --ci --base HEAD^1
+
+Exit codes:
+  0  no finding fails, and the surface matches fastassert.lock, or the lockfile
+     was written, or, in CI with --init, neither HEAD nor the base has a
+     lockfile
+  1  the surface changed, a finding is at or above ci.failOn (high by default),
+     or, in CI, neither HEAD nor the base has a lockfile (commit it, or pass
+     --init), a role or view of the base lockfile that HEAD's lacks, or a config
+     loosening when the base config names approvers
+  2  a usage or config error, no surface files or run marker, a case-only name
+     (fastassert.lock or fastassert.yaml in the working tree, .gitignore or
+     .gitattributes when the lockfile is written, or fastassert.yaml in a
+     commit, in another letter case), or, outside CI, an unreadable lockfile or
+     one from a newer fastassert
+  3  an I/O or git error, or a base commit this clone does not hold
+  4  refused for safety: in CI, a lockfile the base has but HEAD lacks, or an
+     unreadable one, or a --role that is not the base's roles; --base all zeros,
+     resolving to HEAD itself, or not an ancestor of HEAD; a cap; an unsafe path
+
+Learn more:
+  fastassert --help
+  https://mcp.fastassert.ai/docs

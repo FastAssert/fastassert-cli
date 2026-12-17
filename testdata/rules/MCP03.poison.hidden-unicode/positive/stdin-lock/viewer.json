@@ -1,0 +1,47 @@
+{
+ "stdinVersion": 1,
+ "producer": {
+  "name": "fixture",
+  "version": "0"
+ },
+ "runId": "run-1",
+ "server": {
+  "name": "demo",
+  "version": "1.0.0",
+  "protocolVersion": "2025-06-18"
+ },
+ "pages": {
+  "tools": [
+   {
+    "tools": [
+     {
+      "name": "search",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "q": {
+         "type": "string",
+         "enum": [
+          "a",
+          "b"
+         ],
+         "examples": [
+          "ok",
+          "x\u200by"
+         ]
+        }
+       },
+       "$defs": {
+        "D": {
+         "description": "note\udb40\udc41\udb40\udc42\udb40\udc43"
+        }
+       }
+      },
+      "description": "Search the docs.\u202eevil"
+     }
+    ]
+   }
+  ]
+ }
+}

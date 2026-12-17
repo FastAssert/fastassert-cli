@@ -1,0 +1,186 @@
+{
+ "stdinVersion": 1,
+ "producer": {
+  "name": "fixture",
+  "version": "0"
+ },
+ "runId": "run-1",
+ "server": {
+  "name": "demo",
+  "version": "1.0.0",
+  "protocolVersion": "2025-06-18"
+ },
+ "pages": {
+  "tools": [
+   {
+    "tools": [
+     {
+      "name": "search_tools_v2",
+      "inputSchema": {
+       "type": "object"
+      }
+     },
+     {
+      "name": "reload_x",
+      "inputSchema": {
+       "type": "object"
+      }
+     },
+     {
+      "name": "list_projects",
+      "inputSchema": {
+       "type": "object"
+      }
+     },
+     {
+      "name": "get_service",
+      "inputSchema": {
+       "type": "object"
+      }
+     },
+     {
+      "name": "search_documents",
+      "inputSchema": {
+       "type": "object"
+      }
+     },
+     {
+      "name": "list_actions",
+      "inputSchema": {
+       "type": "object"
+      }
+     },
+     {
+      "name": "call_api",
+      "inputSchema": {
+       "type": "object"
+      }
+     },
+     {
+      "name": "run_workflow",
+      "inputSchema": {
+       "type": "object"
+      }
+     },
+     {
+      "name": "run_query",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "query": {
+         "type": "string"
+        },
+        "params": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     {
+      "name": "execute_sql",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "sql": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "invoke_function",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "function_name": {
+         "type": "string"
+        },
+        "payload": {}
+       }
+      }
+     },
+     {
+      "name": "create_project",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "parameters": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     {
+      "name": "dispatch_enum",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "tool": {
+         "type": "string",
+         "enum": [
+          "a",
+          "b"
+         ]
+        },
+        "arguments": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     {
+      "name": "proxy_closed",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "tool": {
+         "type": "string"
+        },
+        "args": {
+         "type": "object",
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     {
+      "name": "execute",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "code": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_prompt",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "arguments": {
+         "anyOf": [
+          {
+           "type": "object",
+           "additionalProperties": true
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

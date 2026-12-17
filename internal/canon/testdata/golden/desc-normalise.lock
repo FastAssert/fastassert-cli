@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "s"
+  },
+  "roles": [
+    "default"
+  ],
+  "tools": [
+    {
+      "role": "default",
+      "view": "default",
+      "name": "t_bidi",
+      "description": "Hidden ‮txt.exe",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "default",
+      "view": "default",
+      "name": "t_crlf",
+      "description": "Line one\nLine two\nLine three",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "default",
+      "view": "default",
+      "name": "t_hardbreak",
+      "description": "a  \nb",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "default",
+      "view": "default",
+      "name": "t_nbsp",
+      "description": "Ends with a no-break space",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "default",
+      "view": "default",
+      "name": "t_nested",
+      "description": "Outer.",
+      "inputSchema": {
+        "properties": {
+          "p": {
+            "description": "Inner\r\nkept  ",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "default",
+      "view": "default",
+      "name": "t_zwsp",
+      "description": "Ends with a zero-width space​",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "role": "default",
+      "view": "default",
+      "name": "summarise",
+      "description": "Summarise text",
+      "arguments": [
+        {
+          "name": "text",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "role": "default",
+      "view": "default",
+      "name": "readme",
+      "uri": "file:///README.md",
+      "description": "The README",
+      "mimeType": "text/markdown"
+    }
+  ],
+  "evidence": [],
+  "views": []
+}

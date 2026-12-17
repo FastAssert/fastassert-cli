@@ -1,0 +1,5 @@
+{"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"Method not found"}}
+{"jsonrpc":"2.0","id":2,"result":{"protocolVersion":"2025-11-25","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"old","version":"0.9.0"}}}
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","data":"started"}}
+{"jsonrpc":"2.0","id":0,"method":"ping"}
+{"jsonrpc":"2.0","id":3,"result":{"tools":[{"name":"add","inputSchema":{"type":"object"}}]}}

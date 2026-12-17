@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "method": "live",
+  "roles": [
+    "viewer"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "run",
+      "description": "##\u005berror]x then ###\u005bwarning]y and #[z ##",
+      "inputSchema": {
+        "properties": {
+          "##\u005bp": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

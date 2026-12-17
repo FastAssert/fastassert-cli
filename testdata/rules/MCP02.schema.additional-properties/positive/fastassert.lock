@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "demo",
+    "protocolVersions": [
+      "2025-06-18"
+    ]
+  },
+  "roles": [
+    "viewer"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "count",
+      "inputSchema": {
+        "properties": {
+          "n": {
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "n"
+        ],
+        "title": "countArguments",
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

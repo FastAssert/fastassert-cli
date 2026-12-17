@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "fastassert",
+          "version": "0.1.0",
+          "rules": [
+            {
+              "id": "SURFACE.tool-added",
+              "shortDescription": {
+                "text": "surface change: tool-added"
+              },
+              "help": {
+                "text": "Review the change; if it is intended, run fastassert lock --update and commit fastassert.lock."
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "SURFACE.tool-added",
+          "level": "error",
+          "message": {
+            "text": "surface change: tool-added"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fastassert.lock"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "viewer/run_shell"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "f1d7bb2cb710eb4ce9390001073ea3cd5e1552f88720edf0351d7f81b2e333a9"
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "exitCode": 1
+        }
+      ],
+      "properties": {
+        "rulesRan": true
+      }
+    }
+  ]
+}

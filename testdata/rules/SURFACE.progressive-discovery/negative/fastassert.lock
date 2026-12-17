@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "demo",
+    "protocolVersions": [
+      "2025-06-18"
+    ]
+  },
+  "roles": [
+    "viewer"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "call_api",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "create_project",
+      "inputSchema": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "parameters": {
+            "type": "object"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "dispatch_enum",
+      "inputSchema": {
+        "properties": {
+          "arguments": {
+            "type": "object"
+          },
+          "tool": {
+            "enum": [
+              "a",
+              "b"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "execute",
+      "inputSchema": {
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "execute_sql",
+      "inputSchema": {
+        "properties": {
+          "sql": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "get_prompt",
+      "inputSchema": {
+        "properties": {
+          "arguments": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "get_service",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "invoke_function",
+      "inputSchema": {
+        "properties": {
+          "function_name": {
+            "type": "string"
+          },
+          "payload": {}
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "list_actions",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "list_projects",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "proxy_closed",
+      "inputSchema": {
+        "properties": {
+          "args": {
+            "additionalProperties": false,
+            "type": "object"
+          },
+          "tool": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "reload_x",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "run_query",
+      "inputSchema": {
+        "properties": {
+          "params": {
+            "type": "object"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "run_workflow",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "search_documents",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "search_tools_v2",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

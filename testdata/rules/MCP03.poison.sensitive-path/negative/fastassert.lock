@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "demo",
+    "protocolVersions": [
+      "2025-06-18"
+    ]
+  },
+  "roles": [
+    "viewer"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "read_config",
+      "description": "Reads process.env and the environment variables.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "q": {
+            "enum": [
+              "a",
+              "b"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

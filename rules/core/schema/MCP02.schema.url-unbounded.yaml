@@ -1,0 +1,8 @@
+id: MCP02.schema.url-unbounded
+severity: medium
+owasp: MCP02:2025
+ref: https://owasp.org/www-project-mcp-top-10/
+message: "A URL parameter accepts any address; if the server fetches it, an agent can make it fetch anything"
+fix: "If the server fetches this URL, pin the scheme and host with a pattern or an enum; if it only stores or shows it, suppress it here"
+params:
+  url: [url, uri, endpoint, href, link, webhook]

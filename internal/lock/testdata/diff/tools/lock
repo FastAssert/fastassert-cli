@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "demo"
+  },
+  "roles": [
+    "viewer",
+    "admin"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "a",
+      "description": "old",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "c",
+      "description": "gone",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "e",
+      "description": "e",
+      "inputSchema": {
+        "type": "object"
+      },
+      "x-extra": 1
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "f",
+      "description": "f",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "h",
+      "description": "h",
+      "inputSchema": {
+        "type": "string"
+      }
+    },
+    {
+      "role": "admin",
+      "view": "default",
+      "name": "x",
+      "description": "x",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

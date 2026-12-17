@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "demo",
+    "protocolVersions": [
+      "2025-06-18"
+    ]
+  },
+  "roles": [
+    "viewer"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "call_capability",
+      "inputSchema": {
+        "properties": {
+          "arguments": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "gateway",
+      "inputSchema": {
+        "properties": {
+          "args": {
+            "type": "object"
+          },
+          "tool": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "get_capability_schema",
+      "inputSchema": {
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "list_all_capabilities",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "load_github",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "read_file",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "search_capabilities",
+      "inputSchema": {
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "search_tools",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

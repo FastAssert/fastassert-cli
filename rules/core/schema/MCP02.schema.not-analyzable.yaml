@@ -1,0 +1,8 @@
+id: MCP02.schema.not-analyzable
+severity: high
+owasp: MCP02:2025
+ref: https://owasp.org/www-project-mcp-top-10/
+message: "The schema could not be analysed, so its parameters are not checked"
+fix: 'Simplify the schema: fewer or smaller $refs, valid keywords, and a pattern Go''s RE2 accepts (no lookaround, no \p classes, repeat counts of 1000 or less)'
+fixes:
+  repeat-limit: "Keep repeat counts at 1000 or less, multiplied through nested groups, with min not above max; put a length limit in maxLength"

@@ -1,0 +1,65 @@
+{
+ "stdinVersion": 1,
+ "producer": {
+  "name": "fixture",
+  "version": "0"
+ },
+ "runId": "run-1",
+ "server": {
+  "name": "demo",
+  "version": "1.0.0",
+  "protocolVersion": "2025-06-18"
+ },
+ "pages": {
+  "tools": [
+   {
+    "tools": [
+     {
+      "name": "run",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "cmd": {
+         "type": "string",
+         "maxLength": 64
+        },
+        "command": {
+         "type": "string",
+         "format": "hostname"
+        },
+        "shell": {
+         "type": "string",
+         "const": "sh"
+        },
+        "script": {
+         "type": "string",
+         "oneOf": [
+          {
+           "const": "build",
+           "title": "Build"
+          },
+          {
+           "const": "test",
+           "title": "Test"
+          }
+         ]
+        },
+        "sql": {
+         "allOf": [
+          {
+           "type": "string"
+          },
+          {
+           "pattern": "^SELECT [a-z_]+ FROM [a-z_]+$"
+          }
+         ]
+        }
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

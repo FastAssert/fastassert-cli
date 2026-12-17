@@ -1,0 +1,128 @@
+{
+ "stdinVersion": 1,
+ "producer": {
+  "name": "fixture",
+  "version": "0"
+ },
+ "runId": "run-1",
+ "server": {
+  "name": "demo",
+  "version": "1.0.0",
+  "protocolVersion": "2025-06-18"
+ },
+ "pages": {
+  "tools": [
+   {
+    "tools": [
+     {
+      "name": "run_shell",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "cmd": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "cmd"
+       ]
+      }
+     },
+     {
+      "name": "delete_item",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "reason": {
+         "type": "string"
+        },
+        "query": {
+         "type": "string"
+        }
+       }
+      },
+      "annotations": {
+       "destructiveHint": true
+      }
+     },
+     {
+      "name": "save_note",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "note": {
+         "type": "string"
+        },
+        "profile": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "name": "run_typeless",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "cmd": {}
+       }
+      }
+     },
+     {
+      "name": "run_bool",
+      "inputSchema": {
+       "properties": {
+        "cmd": true
+       }
+      }
+     },
+     {
+      "name": "run_checked",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "cmd": {
+         "type": "string",
+         "pattern": "["
+        }
+       },
+       "required": [
+        "cmd"
+       ]
+      }
+     },
+     {
+      "name": "run_command",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "command": {
+         "description": "An alias or a raw command number.",
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "integer",
+           "minimum": 0,
+           "maximum": 9
+          }
+         ]
+        }
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

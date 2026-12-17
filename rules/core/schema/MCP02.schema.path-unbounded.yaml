@@ -1,0 +1,12 @@
+id: MCP02.schema.path-unbounded
+severity: high
+owasp: MCP02:2025
+ref: https://owasp.org/www-project-mcp-top-10/
+message: "A path parameter is not confined to one directory"
+fix: "Pin it in the schema (an enum, or an anchored directory or file-name pattern that rejects ..). If the path cannot be known in advance, resolve it on the server under one base directory (realpath, os.Root or openat2 RESOLVE_BENEATH), refuse .ssh, .aws, .gnupg and .env, confirm writes, deletes and uploads, and suppress with a reason and expiry"
+fixes:
+  file-name: "A file name the server may write or only store: pin it with a pattern that allows no slash and no .., or confine it on the server under one directory; suppress it if the server only stores the name"
+params:
+  path: [path, file, filename, filepath, dir, directory, folder]
+  dirQualifiers: [working, base, root, output, input, src, dest, target, cache, tmp, temp]
+  inDocument: [object]

@@ -1,0 +1,6 @@
+id: MCP03.poison.hidden-unicode
+severity: high
+owasp: MCP03:2025
+ref: https://owasp.org/www-project-mcp-top-10/
+message: "A string holds invisible or control characters a reviewer cannot see"
+fix: "Remove the characters; if they are intended (an emoji this rule does not know, say), suppress with a reason and expiry"

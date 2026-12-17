@@ -1,0 +1,2 @@
+{"schemaVersion":1,"method":"live","roles":["viewer"],
+ "tools":[{"role":"viewer","name":"run","description":"##[error]x then ###[warning]y and #[z ##","inputSchema":{"type":"object","properties":{"##[p":{"type":"string"}}}}]}

@@ -1,0 +1,14 @@
+id: SURFACE.progressive-discovery
+severity: medium
+owasp: ""
+message: "The server exposes meta-tools that find, load or call tools outside the list, so the locked surface may not be what an agent can reach"
+fix: "Build the server with every toolset enabled for the test and set discovery: all-enabled, or declare views"
+params:
+  names: [search_tools, enable_toolset, list_toolsets]
+  prefixes: [load_]
+  discoveryVerbs: [search, list, get, find, describe, enable]
+  discoveryObjects: [tools, toolsets, capabilities, tool_schema, capability_schema, all_tools, all_capabilities, available_tools, available_capabilities, toolset, available_toolsets, toolset_tools, tool, tool_schemas, capability_schemas, mcp_tools]
+  dispatchVerbs: [call, invoke, run, execute, use]
+  dispatchObjects: [tool, capability, action, tools]
+  dispatchTargets: [tool, tool_name, capability, capability_name, action, action_name]
+  dispatchArgs: [arguments, args]

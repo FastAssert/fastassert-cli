@@ -1,0 +1,5 @@
+# want: fastassert.yaml:5: mapping key "failOn" already defined at line 4
+schemaVersion: 1
+ci:
+  failOn: high
+  failOn: low

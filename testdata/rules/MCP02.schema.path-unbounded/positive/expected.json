@@ -1,0 +1,6 @@
+[
+  {"id": "MCP02.schema.path-unbounded", "severity": "high", "file": "fastassert.lock", "line": 14, "pointer": "viewer/open_entry#/inputSchema/properties/handle/properties/path", "detail": "no-pattern"},
+  {"id": "MCP02.schema.path-unbounded", "severity": "high", "file": "fastassert.lock", "line": 42, "pointer": "viewer/read_data#/inputSchema/properties/path", "detail": "pattern-admits-dotdot"},
+  {"id": "MCP02.schema.path-unbounded", "severity": "high", "file": "fastassert.lock", "line": 57, "pointer": "viewer/read_file#/inputSchema/properties/path", "detail": "no-pattern"},
+  {"id": "MCP02.schema.path-unbounded", "severity": "high", "file": "fastassert.lock", "line": 71, "pointer": "viewer/read_many#/inputSchema/properties/files/items", "detail": "no-pattern"}
+]

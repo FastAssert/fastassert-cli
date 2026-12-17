@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "demo",
+    "protocolVersions": [
+      "2025-06-18"
+    ]
+  },
+  "roles": [
+    "viewer"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "read_a",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "pattern": "^/srv/data/(?!.*\\.\\.)[a-z./]+$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "read_b",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "pattern": "^/srv/data/([a-z]+/)*[a-z]+$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "read_c",
+      "inputSchema": {
+        "$defs": {
+          "S": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "$ref": "#/$defs/S",
+            "pattern": "^/srv/data/[a-z]+$"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "rename_object",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "object_path": {
+            "maxLength": 256,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "select_json",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "jsonPath": {
+            "maxLength": 256,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "select_object",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "handle": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "object",
+                "type": "string"
+              },
+              "path": {
+                "maxLength": 256,
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

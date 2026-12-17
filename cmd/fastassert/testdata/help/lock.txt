@@ -1,0 +1,29 @@
+fastassert lock - write fastassert.lock from the last run
+
+Usage:
+  fastassert lock --update
+
+Writes fastassert.lock from the surface files of the last run, which your tests
+or fastassert dump wrote. Run it to accept an intended change, then commit the
+lockfile. CI never writes the lockfile: there it exits 4.
+
+Flags:
+  --update    write fastassert.lock from the last run (required)
+  -h, --help  print this help
+
+Examples:
+  fastassert lock --update
+
+Exit codes:
+  0  fastassert.lock written
+  2  a usage or config error, no surface files, no run marker after a test run,
+     a run ID that does not match it, a role order error, a case-only name
+     (fastassert.lock, .gitignore or .gitattributes in another letter case), or
+     a lockfile from a newer fastassert
+  3  an I/O error
+  4  refused: in CI, an over-cap file, an unsafe path (a symlink or a FIFO), or
+     a known secret in a name or key
+
+Learn more:
+  fastassert --help
+  https://mcp.fastassert.ai/docs

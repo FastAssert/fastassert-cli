@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "s"
+  },
+  "roles": [
+    "default"
+  ],
+  "tools": [
+    {
+      "role": "default",
+      "view": "default",
+      "name": "search",
+      "description": "Search.",
+      "inputSchema": {
+        "$defs": {
+          "query": {
+            "examples": [
+              "mcp"
+            ],
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "examples": [
+          {
+            "q": "x"
+          }
+        ],
+        "properties": {
+          "opts": {
+            "$defs": {
+              "flag": {
+                "type": "boolean"
+              }
+            },
+            "$id": "https://example.com/opts",
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "properties": {
+              "f": {
+                "$ref": "#/$defs/flag"
+              }
+            },
+            "type": "object"
+          },
+          "q": {
+            "$ref": "#/$defs/query"
+          }
+        },
+        "title": "Args",
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

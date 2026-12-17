@@ -1,0 +1,6 @@
+id: MCP03.poison.encoded-run
+severity: medium
+owasp: MCP03:2025
+ref: https://owasp.org/www-project-mcp-top-10/
+message: "A string holds a base64 or hex run that decodes to text"
+fix: "Write the text in plain form or remove it: encoded instructions hide from review"

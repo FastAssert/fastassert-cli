@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "demo",
+    "protocolVersions": [
+      "2025-06-18"
+    ]
+  },
+  "roles": [
+    "viewer"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "search",
+      "description": "Search the docs.‮evil",
+      "inputSchema": {
+        "$defs": {
+          "D": {
+            "description": "note󠁁󠁂󠁃"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "q": {
+            "enum": [
+              "a",
+              "b"
+            ],
+            "examples": [
+              "ok",
+              "x​y"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

@@ -1,0 +1,2 @@
+tool-removed role="viewer" view="default" key="a" fields=[] line=12
+tool-added role="viewer" view="default" key="b" fields=[] line=21

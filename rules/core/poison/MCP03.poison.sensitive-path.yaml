@@ -1,0 +1,8 @@
+id: MCP03.poison.sensitive-path
+severity: low
+owasp: MCP03:2025
+ref: https://owasp.org/www-project-mcp-top-10/
+message: "A string names a credential path"
+fix: "Remove the path; if the tool must name it, suppress with a reason and expiry"
+params:
+  paths: ["/.ssh", ".ssh/", "id_rsa", "id_ed25519", "/.aws", ".aws/credentials", ".env", "/etc/passwd", "/etc/shadow", ".gnupg", ".netrc", ".npmrc", ".pypirc", ".docker/config.json", ".kube/config", ".git-credentials"]

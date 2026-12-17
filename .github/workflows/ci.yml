@@ -1,0 +1,127 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false # no go.sum yet; turn on with the first dependency
+      - name: gofmt
+        run: make fmt
+      - name: go vet
+        run: make vet
+      - name: go mod verify
+        run: make verify
+      - name: shellcheck
+        run: shellcheck --version && make shellcheck
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false # no go.sum yet; turn on with the first dependency
+      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: v2.12.2
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false # no go.sum yet; turn on with the first dependency
+      - name: unit tests (race)
+        run: make test
+      - name: containment measurement (probe, D8)
+        run: go test ./internal/probe -run TestMeasureContainment -v -count=1
+      - name: static build
+        run: CGO_ENABLED=0 go build -trimpath -o /dev/null ./cmd/fastassert
+      - name: installer tests
+        run: make installer
+      - name: distribution smoke script (cli#107; the nightly runs it on Linux and macOS)
+        run: bash scripts/release/smoke_test.sh
+      - name: precision harness tests (cli#21)
+        run: make precision
+      - name: peak memory (non-race, cli#46; last, so a failure here hides no other step)
+        run: make memtest
+
+  vuln:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false # no go.sum yet; turn on with the first dependency
+      - name: govulncheck
+        run: make vuln
+
+  workflows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false # no go.sum yet; turn on with the first dependency
+      - name: actionlint
+        run: make actionlint
+      - name: every action pinned to a commit SHA
+        run: make pins
+      - name: README matches the code
+        run: make check-readme
+
+  # The release build, as a snapshot on every PR (cli#6): built twice with a different path,
+  # cache, timezone, locale and umask, compared byte for byte, then checked against the asset
+  # contract that install.sh and the Action read. No signing, no token, no publish.
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # GoReleaser reads tags
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true # GoReleaser and syft are compiled from source once per cache key
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: release snapshot, built twice and checked
+        run: make release-check

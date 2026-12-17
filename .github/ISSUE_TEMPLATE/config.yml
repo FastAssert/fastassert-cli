@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability
+    url: https://github.com/FastAssert/fastassert-cli/security/advisories/new
+    about: Never in a public issue. Reports go privately to the maintainers.
+  - name: Ask a question
+    url: https://github.com/FastAssert/fastassert-cli/discussions
+    about: Questions and ideas go to Discussions.

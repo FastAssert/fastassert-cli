@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "fastassert": {
+    "version": "0.1.0"
+  },
+  "generatedAt": "2026-11-20T10:11:12Z",
+  "surface": {
+    "method": "test",
+    "verifiedBy": null,
+    "lockfile": "fastassert.lock",
+    "status": "changed",
+    "reasons": [],
+    "changes": [
+      {
+        "kind": "tool-changed",
+        "role": "viewer",
+        "view": "default",
+        "key": "a",
+        "lockLine": 5,
+        "fails": true,
+        "whitespaceOnly": true
+      },
+      {
+        "kind": "tool-changed",
+        "role": "viewer",
+        "view": "default",
+        "key": "b",
+        "lockLine": 9,
+        "fails": true
+      },
+      {
+        "kind": "tool-changed",
+        "role": "ops",
+        "view": "default",
+        "key": "c",
+        "lockLine": 14,
+        "fails": false
+      }
+    ]
+  },
+  "rules": {
+    "ran": true,
+    "reason": null,
+    "failOn": "high",
+    "skipped": []
+  },
+  "findings": [],
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "suppressed": 0,
+    "failing": 0,
+    "exit": 1
+  }
+}

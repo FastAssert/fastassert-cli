@@ -1,0 +1,23 @@
+{
+  "stdinVersion": 1,
+  "producer": {"name": "@fastassert/mcp-test", "version": "0.1.0"},
+  "runId": "run-1",
+  "server": {"name": "demo", "version": "1.2.3", "protocolVersion": "2025-06-18"},
+  "pages": {
+    "tools": [
+      {"tools": [
+        {"name": "echo", "description": "Echo text.\r\n", "inputSchema": {"$schema": "http://json-schema.org/draft-07/schema#", "type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]}, "annotations": {"readOnlyHint": true}},
+        {"name": "bad.name", "description": "skipped"}
+      ]},
+      {"tools": [
+        {"name": "ping", "description": "Ping."}
+      ]}
+    ],
+    "prompts": [
+      {"prompts": [{"name": "greet", "description": "Greet someone."}]}
+    ],
+    "resources": [
+      {"resources": [{"uri": "file:///readme.md", "name": "readme", "description": "The readme."}]}
+    ]
+  }
+}

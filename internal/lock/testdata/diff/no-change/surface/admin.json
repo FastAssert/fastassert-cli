@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "role": "admin",
+  "view": "default",
+  "runId": "run1",
+  "producer": {
+    "name": "test",
+    "version": "1"
+  },
+  "server": {
+    "name": "demo",
+    "protocolVersion": "2025-06-18",
+    "version": "1.0"
+  },
+  "tools": [
+    {
+      "role": "admin",
+      "view": "default",
+      "name": "c",
+      "description": "d c",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": []
+}

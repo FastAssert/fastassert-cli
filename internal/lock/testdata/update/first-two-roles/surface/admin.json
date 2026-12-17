@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "role": "admin",
+  "view": "default",
+  "runId": "run1",
+  "producer": {
+    "name": "test",
+    "version": "1"
+  },
+  "server": {
+    "name": "demo",
+    "protocolVersion": "2025-06-18",
+    "version": "1.0"
+  },
+  "tools": [
+    {
+      "role": "admin",
+      "view": "default",
+      "name": "delete_repo",
+      "description": "Deletes.",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "admin",
+      "view": "default",
+      "name": "list_repos",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "role": "admin",
+      "view": "default",
+      "name": "p"
+    }
+  ],
+  "resources": [],
+  "evidence": []
+}

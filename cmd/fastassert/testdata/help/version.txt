@@ -1,0 +1,23 @@
+fastassert version - print the version
+
+Usage:
+  fastassert version [--json]
+
+Prints fastassert and its version. --json prints one JSON object, which the test
+helpers read to check that the binary is this one.
+
+Flags:
+  --json      print {"product":"fastassert-mcp","version":"<version>"}
+  -h, --help  print this help
+
+Examples:
+  fastassert version
+  fastassert version --json
+
+Exit codes:
+  0  the version printed
+  2  a usage error
+
+Learn more:
+  fastassert --help
+  https://mcp.fastassert.ai/docs

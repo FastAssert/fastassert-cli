@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "demo",
+    "protocolVersions": [
+      "2025-06-18"
+    ]
+  },
+  "roles": [
+    "viewer"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "run",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cmd": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "command": {
+            "format": "hostname",
+            "type": "string"
+          },
+          "script": {
+            "oneOf": [
+              {
+                "const": "build",
+                "title": "Build"
+              },
+              {
+                "const": "test",
+                "title": "Test"
+              }
+            ],
+            "type": "string"
+          },
+          "shell": {
+            "const": "sh",
+            "type": "string"
+          },
+          "sql": {
+            "allOf": [
+              {
+                "type": "string"
+              },
+              {
+                "pattern": "^SELECT [a-z_]+ FROM [a-z_]+$"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

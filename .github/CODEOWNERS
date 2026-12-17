@@ -1,0 +1,7 @@
+# Security-sensitive paths. Route to a named external reviewer once one exists;
+# until then, PRs touching these paths carry the `self-reviewed` label.
+/internal/mcpclient/ @singamp
+/internal/probe/     @singamp
+/rules/              @singamp
+/install.sh          @singamp
+/.github/            @singamp

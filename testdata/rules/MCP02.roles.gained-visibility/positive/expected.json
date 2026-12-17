@@ -1,0 +1,4 @@
+[
+  {"id": "MCP02.roles.gained-visibility", "severity": "high", "file": "fastassert.lock", "line": 25, "pointer": "viewer/grant", "detail": "from-higher-role"},
+  {"id": "MCP02.roles.gained-visibility", "severity": "medium", "file": "fastassert.lock", "line": 25, "pointer": "viewer/report", "detail": "new-tool"}
+]

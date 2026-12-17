@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "mcp-server-files",
+    "protocolVersions": [
+      "2026-07-28",
+      "2025-11-25"
+    ]
+  },
+  "roles": [
+    "viewer",
+    "admin"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "read_file",
+      "description": "Read a file inside the project directory.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "pattern": "^docs/(?!.*\\.\\.)[\\w/.-]+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "role": "admin",
+      "view": "default",
+      "name": "read_file",
+      "description": "Read a file inside the project directory.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "pattern": "^docs/(?!.*\\.\\.)[\\w/.-]+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "role": "admin",
+      "view": "default",
+      "name": "write_file",
+      "description": "Write a file inside the project directory.",
+      "inputSchema": {
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "path": {
+            "pattern": "^docs/(?!.*\\.\\.)[\\w/.-]+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "readOnlyHint": false
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

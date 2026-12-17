@@ -1,0 +1,8 @@
+{"schemaVersion":1,"method":"test","server":{"name":"demo"},"roles":["viewer","admin"],
+ "tools":[
+  {"role":"admin","name":"delete_repo","description":"Deletes.\r\n","inputSchema":{"$schema":"x","type":"object"}},
+  {"role":"viewer","name":"list_repos","inputSchema":{"type":"object"}},
+  {"role":"admin","name":"list_repos","inputSchema":{"type":"object"}}],
+ "prompts":[{"role":"viewer","name":"summarise","description":"Summarise."}],
+ "resources":[{"role":"viewer","uri":"file:///a"},{"role":"admin","uriTemplate":"file:///{p}","name":"t"}],
+ "evidence":[],"views":[]}

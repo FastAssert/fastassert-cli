@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "demo"
+  },
+  "roles": [
+    "viewer"
+  ],
+  "tools": [],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

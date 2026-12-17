@@ -1,0 +1,4 @@
+# want: fastassert.yaml:4: field fail_on not found
+schemaVersion: 1
+ci:
+  fail_on: high

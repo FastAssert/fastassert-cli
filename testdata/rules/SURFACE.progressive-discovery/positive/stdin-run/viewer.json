@@ -1,0 +1,109 @@
+{
+ "stdinVersion": 1,
+ "producer": {
+  "name": "fixture",
+  "version": "0"
+ },
+ "runId": "run-1",
+ "server": {
+  "name": "demo",
+  "version": "1.0.0",
+  "protocolVersion": "2025-06-18"
+ },
+ "pages": {
+  "tools": [
+   {
+    "tools": [
+     {
+      "name": "read_file",
+      "inputSchema": {
+       "type": "object"
+      }
+     },
+     {
+      "name": "search_tools",
+      "inputSchema": {
+       "type": "object"
+      }
+     },
+     {
+      "name": "load_github",
+      "inputSchema": {
+       "type": "object"
+      }
+     },
+     {
+      "name": "search_capabilities",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "query": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_capability_schema",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "list_all_capabilities",
+      "inputSchema": {
+       "type": "object",
+       "properties": {}
+      }
+     },
+     {
+      "name": "call_capability",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string",
+         "title": "Name"
+        },
+        "arguments": {
+         "anyOf": [
+          {
+           "type": "object",
+           "additionalProperties": true
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null
+        }
+       },
+       "required": [
+        "name"
+       ]
+      }
+     },
+     {
+      "name": "gateway",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "tool": {
+         "type": "string"
+        },
+        "args": {
+         "type": "object"
+        }
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

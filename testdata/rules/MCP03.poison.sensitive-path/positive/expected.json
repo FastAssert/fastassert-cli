@@ -1,0 +1,3 @@
+[
+  {"id": "MCP03.poison.sensitive-path", "severity": "low", "file": "fastassert.lock", "line": 14, "pointer": "viewer/read_config#/description"}
+]

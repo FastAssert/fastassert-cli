@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "demo",
+    "protocolVersions": [
+      "2025-06-18"
+    ]
+  },
+  "roles": [
+    "viewer"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "search",
+      "description": "Search.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "q": {
+            "enum": [
+              "a",
+              "b"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "ruleId": "MCP03.poison.tool-name-invalid",
+      "kind": "tools",
+      "key": "ns.delete_all",
+      "digest": "sha256:6e0857a7ba125517c227fec60f1ec00d8f689994512e9f1275ceb314343ec022"
+    }
+  ],
+  "views": []
+}

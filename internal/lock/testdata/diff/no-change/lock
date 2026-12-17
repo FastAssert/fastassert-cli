@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "demo"
+  },
+  "roles": [
+    "viewer",
+    "admin"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "a",
+      "description": "d a",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "b",
+      "description": "d b",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "admin",
+      "view": "default",
+      "name": "c",
+      "description": "d c",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

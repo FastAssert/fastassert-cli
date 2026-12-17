@@ -1,0 +1,6 @@
+id: MCP02.roles.role-removed
+severity: high
+owasp: MCP02:2025
+ref: https://owasp.org/www-project-mcp-top-10/
+message: "A role in the base fastassert.lock is missing from this change's fastassert.lock"
+fix: "Restore the role's tests and lockfile entries, or remove the role in a reviewed base change first"

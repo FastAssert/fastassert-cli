@@ -1,0 +1,82 @@
+#!/usr/bin/env node
+'use strict';
+// fastassert npm launcher (cli#6). npm has no install scripts here on purpose (a download script
+// would trip our own supply-chain rule), so the binary arrives as an optional dependency,
+// @fastassert/mcp-cli-<goos>-<goarch>, and this file runs it. It must be invisible: argv is
+// passed as given (no shell), stdio is inherited, SIGINT/SIGTERM/SIGHUP are forwarded to the
+// binary, and the binary's exit code or signal becomes ours, so a failed gate can never turn into
+// exit 0. A SIGKILL to this process cannot be forwarded (a stated limit).
+
+const fs = require('node:fs');
+const os = require('node:os');
+const { createRequire } = require('node:module');
+const { spawn } = require('node:child_process');
+
+const GOOS = { darwin: 'darwin', linux: 'linux' };
+const GOARCH = { x64: 'amd64', arm64: 'arm64' };
+
+function platformPackage(platform, arch) {
+  const goos = GOOS[platform];
+  const goarch = GOARCH[arch];
+  return goos && goarch ? `@fastassert/mcp-cli-${goos}-${goarch}` : null;
+}
+
+function message(kind, name) {
+  if (kind === 'unsupported') {
+    return `error: no build for ${name}. FastAssert ships macOS and Linux binaries. ` +
+      'On Windows, run it under WSL or in CI; native Windows is planned for v0.1.x.';
+  }
+  return `error: platform package ${name} is not installed; reinstall without --omit=optional ` +
+    '(npm, pnpm and yarn install it as an optional dependency).';
+}
+
+function main() {
+  const pkg = platformPackage(process.platform, process.arch);
+  if (!pkg) {
+    process.stderr.write(message('unsupported', `${process.platform}/${process.arch}`) + '\n');
+    process.exit(2);
+  }
+  // Resolve from this file's real location, so a symlinked .bin entry, pnpm's layout and
+  // --preserve-symlinks all find the sibling platform package.
+  let bin;
+  try {
+    bin = createRequire(fs.realpathSync(__filename)).resolve(`${pkg}/bin/fastassert`);
+  } catch {
+    process.stderr.write(message('missing', pkg) + '\n');
+    process.exit(2);
+  }
+
+  // The platform package must be this version: one hoisted from elsewhere in a monorepo, or left
+  // over after --omit=optional, would silently run another version's gate rules.
+  const req = createRequire(fs.realpathSync(__filename));
+  const own = JSON.parse(fs.readFileSync(req.resolve('../package.json'), 'utf8')).version;
+  const theirs = JSON.parse(fs.readFileSync(req.resolve(`${pkg}/package.json`), 'utf8')).version;
+  if (own !== '0.0.0-dev' && own !== theirs) {
+    process.stderr.write(`error: ${pkg} is version ${theirs}, but fastassert is ${own}; ` +
+      'reinstall so both match (npm ci, without --omit=optional).\n');
+    process.exit(3);
+  }
+
+  const child = spawn(bin, process.argv.slice(2), { stdio: 'inherit' });
+  const forward = (sig) => { try { child.kill(sig); } catch { /* already gone */ } };
+  const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'];
+  for (const sig of signals) process.on(sig, forward);
+
+  child.on('error', (err) => {
+    process.stderr.write(`error: cannot run ${bin}: ${err.message}\n`);
+    process.exit(3);
+  });
+  child.on('exit', (code, signal) => {
+    for (const sig of signals) process.removeListener(sig, forward);
+    if (signal) {
+      // Die the same way. A signal Node ignores (SIGPIPE) makes this a no-op, so fall through
+      // to a non-zero exit in the shell's 128+n convention.
+      try { process.kill(process.pid, signal); } catch { /* fall through */ }
+      process.exit(128 + (os.constants.signals[signal] ?? 1));
+    }
+    process.exit(code ?? 1);
+  });
+}
+
+if (require.main === module) main();
+module.exports = { platformPackage, message };

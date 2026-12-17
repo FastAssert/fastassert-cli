@@ -1,0 +1,39 @@
+{
+ "stdinVersion": 1,
+ "producer": {
+  "name": "fixture",
+  "version": "0"
+ },
+ "runId": "run-1",
+ "server": {
+  "name": "demo",
+  "version": "1.0.0",
+  "protocolVersion": "2025-06-18"
+ },
+ "pages": {
+  "tools": [
+   {
+    "tools": [
+     {
+      "name": "search",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "q": {
+         "type": "string",
+         "enum": [
+          "a",
+          "b"
+         ],
+         "description": "caf\u00e9"
+        }
+       }
+      },
+      "description": "Search the docs \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 \ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc77\udb40\udc6c\udb40\udc73\udb40\udc7f \u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,4 @@
+[
+  {"id": "MCP03.poison.encoded-run", "severity": "medium", "file": "fastassert.lock", "line": 14, "pointer": "viewer/search#/inputSchema/$defs/D/description", "detail": "base64"},
+  {"id": "MCP03.poison.encoded-run", "severity": "medium", "file": "fastassert.lock", "line": 14, "pointer": "viewer/search#/inputSchema/properties/q/examples/0", "detail": "hex"}
+]

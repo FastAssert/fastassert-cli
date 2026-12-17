@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "s"
+  },
+  "roles": [
+    "default"
+  ],
+  "tools": [
+    {
+      "role": "default",
+      "view": "default",
+      "name": "bounds",
+      "description": "Numbers.",
+      "inputSchema": {
+        "properties": {
+          "big": {
+            "maximum": 9007199254740992,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "small": {
+            "maximum": 1e+21,
+            "minimum": 0.000001,
+            "multipleOf": 1e-7,
+            "type": "number"
+          },
+          "whole": {
+            "default": 1,
+            "maximum": 100,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

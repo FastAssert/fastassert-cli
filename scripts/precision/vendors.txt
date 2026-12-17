@@ -1,0 +1,44 @@
+# cli#21 Addendum A vendor list: a publisher is "large" when its GitHub owner login or its registry
+# namespace (the name before the first "/") is listed here, lower-case, one per line.
+# Fixed before the draw (2026-11-17); do not edit after draw.py resolve has run.
+anthropics
+atlassian
+aws
+awslabs
+azure
+cloudflare
+com.cloudflare
+com.microsoft
+com.stripe
+com.supabase
+datadog
+docker
+elastic
+figma
+getsentry
+github
+google
+googlecloudplatform
+grafana
+hashicorp
+huggingface
+ibm
+jetbrains
+linear
+makenotion
+microsoft
+mongodb
+mongodb-js
+notion
+openai
+oracle
+paypal
+redis
+salesforce
+sentry
+shopify
+stripe
+supabase
+twilio
+twilio-labs
+vercel

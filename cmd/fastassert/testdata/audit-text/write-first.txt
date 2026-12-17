@@ -1,0 +1,14 @@
+FAIL: fastassert.lock write-first (written); 1 finding at or above high
+fastassert.lock: write-first
+audited: working tree, 1 role, 1 tool, fastassert dev
+
+role-added 1
+tool-added 1
+
+HIGH: 1 failing (failOn high)
+  MCP02.schema.path-unbounded: A path parameter is not confined to one directory
+    read_file › path  [no-pattern]  fastassert.lock
+    fix: Pin it in the schema (an enum, or an anchored directory or file-name pattern that rejects ..). If the path cannot be known in advance, resolve it on the server under one base directory (realpath, os.Root or openat2 RESOLVE_BENEATH), refuse .ssh, .aws, .gnupg and .env, confirm writes, deletes and uploads, and suppress with a reason and expiry
+
+--all prints the location to suppress
+findings: 1 (critical 0, high 1, medium 0, low 0, info 0), 0 suppressed, 1 at or above high

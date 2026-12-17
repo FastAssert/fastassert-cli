@@ -1,0 +1,12 @@
+[
+  {"id": "MCP02.schema.unconstrained-string", "severity": "medium", "file": "fastassert.lock", "line": 14, "pointer": "viewer/delete_item#/inputSchema/properties/query", "detail": "destructive-hint"},
+  {"id": "MCP02.schema.unconstrained-string", "severity": "info", "file": "fastassert.lock", "line": 14, "pointer": "viewer/delete_item#/inputSchema/properties/reason", "detail": "note-field"},
+  {"id": "MCP02.schema.additional-properties", "severity": "info", "file": "fastassert.lock", "line": 34, "pointer": "viewer/run_bool#/inputSchema"},
+  {"id": "MCP02.schema.unconstrained-string", "severity": "high", "file": "fastassert.lock", "line": 34, "pointer": "viewer/run_bool#/inputSchema/properties/cmd", "detail": "exec-name"},
+  {"id": "MCP02.schema.unconstrained-string", "severity": "high", "file": "fastassert.lock", "line": 44, "pointer": "viewer/run_checked#/inputSchema/properties/cmd", "detail": "exec-name"},
+  {"id": "MCP02.schema.unconstrained-string", "severity": "info", "file": "fastassert.lock", "line": 62, "pointer": "viewer/run_command#/inputSchema/properties/command"},
+  {"id": "MCP02.schema.unconstrained-string", "severity": "high", "file": "fastassert.lock", "line": 86, "pointer": "viewer/run_shell#/inputSchema/properties/cmd", "detail": "exec-name"},
+  {"id": "MCP02.schema.unconstrained-string", "severity": "high", "file": "fastassert.lock", "line": 103, "pointer": "viewer/run_typeless#/inputSchema/properties/cmd", "detail": "exec-name"},
+  {"id": "MCP02.schema.unconstrained-string", "severity": "info", "file": "fastassert.lock", "line": 115, "pointer": "viewer/save_note#/inputSchema/properties/note"},
+  {"id": "MCP02.schema.unconstrained-string", "severity": "info", "file": "fastassert.lock", "line": 115, "pointer": "viewer/save_note#/inputSchema/properties/profile"}
+]

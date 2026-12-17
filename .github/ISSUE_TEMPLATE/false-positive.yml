@@ -1,0 +1,50 @@
+name: False positive or missed finding
+description: A rule flagged something that is safe, or missed something that is not.
+labels: [area/rules]
+body:
+  - type: markdown
+    attributes:
+      value: Remove secrets and anything private from the schema and output before you paste them.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `fastassert version`.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - False positive (flagged, but safe)
+        - Missed finding (not flagged, but should be)
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: Rule ID
+      placeholder: path-unbounded
+  - type: textarea
+    id: schema
+    attributes:
+      label: Tool schema
+      description: The tool's entry from `fastassert dump` or the lockfile.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: fastassert audit output
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it is wrong
+      description: What the tool really does with this parameter.
+    validations:
+      required: true

@@ -1,0 +1,6 @@
+id: MCP03.poison.description-truncated
+severity: high
+owasp: MCP03:2025
+ref: https://owasp.org/www-project-mcp-top-10/
+message: "A description is over 64 KiB, so the text after the cut is not in fastassert.lock"
+fix: "Shorten the description below 64 KiB: an agent still reads the part the gate cannot see"

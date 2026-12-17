@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "demo"
+  },
+  "roles": [
+    "viewer"
+  ],
+  "tools": [],
+  "prompts": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "p1",
+      "description": "one"
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "p2",
+      "description": "two"
+    }
+  ],
+  "resources": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "r1",
+      "uri": "file:///r1"
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "t1",
+      "uriTemplate": "file:///t/{id}",
+      "description": "old"
+    }
+  ],
+  "evidence": [],
+  "views": []
+}

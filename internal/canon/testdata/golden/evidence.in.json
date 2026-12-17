@@ -1,0 +1,9 @@
+{"method":"test","schemaVersion":1,"server":{"name":"s"},"roles":["viewer","admin"],
+"evidence":[
+{"role":"admin","view":"repos","ruleId":"MCP02.b","kind":"cut","key":"z","digest":"sha256:bb"},
+{"role":"admin","ruleId":"MCP02.a","kind":"skipped","key":"b","digest":"sha256:aa"},
+{"role":"viewer","ruleId":"MCP02.a","kind":"skipped","key":"b"},
+{"role":"viewer","ruleId":"MCP02.a","kind":"skipped","key":"b","digest":"sha256:01"},
+{"role":"viewer","view":"default","ruleId":"MCP02.a","kind":"cut","key":"a","digest":"sha256:01"}
+],
+"tools":[{"role":"viewer","name":"t","inputSchema":{}}]}

@@ -1,0 +1,40 @@
+fastassert - the contract lockfile and CI gate for what your MCP server
+exposes to each agent role.
+
+Usage:
+  fastassert <command> [flags]
+
+Commands:
+  audit    compare the last run with fastassert.lock and run the rules
+  lock     write fastassert.lock from the last run (lock --update)
+  dump     start the server and write what it exposes as surface files
+  surface  write a surface file from a test helper's envelope on stdin
+  version  print the version
+  help     print a command's help: fastassert help audit
+
+Get started:
+  With a test suite (vitest or Jest): add @fastassert/mcp-test and run your
+  tests. The first run writes fastassert.lock; commit it. Then add the rules:
+    fastassert audit
+  Without tests: list the server once, write the lockfile and commit it:
+    fastassert dump --cmd "node dist/server.js"
+    fastassert lock --update
+    fastassert audit
+  When audit fails on a change you meant, accept it and commit the lockfile:
+    fastassert lock --update
+  In CI, the gate judges the change against its base commit:
+    fastassert audit --ci --base HEAD^1
+
+Config:
+  fastassert.yaml is optional and needs schemaVersion: 1. roles lists
+  the agent roles, lowest first; ci.roleEnv gives each role its environment;
+  env names the variables dump forwards to the server.
+
+Output:
+  Results go to stdout and messages (error:, hint:, note:) to stderr.
+  audit -f json prints one JSON document. Each command's help lists its exit
+  codes.
+
+Learn more:
+  fastassert <command> --help
+  https://mcp.fastassert.ai/docs

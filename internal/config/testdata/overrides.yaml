@@ -1,0 +1,12 @@
+schemaVersion: 1
+overrides:
+  - rule: MCP02.schema.path-unbounded
+    severity: medium
+    params:
+      path: { remove: [path] }
+      dirQualifiers: { add: [scratch] }
+    reason: "route paths such as health_check_path, not files"
+  - rule: MCP03.poison.sensitive-path
+    params:
+      paths: { add: [/.corp-key] }
+    reason: our own key folder

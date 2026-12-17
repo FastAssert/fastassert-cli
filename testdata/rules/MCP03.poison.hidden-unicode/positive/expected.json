@@ -1,0 +1,5 @@
+[
+  {"id": "MCP03.poison.hidden-unicode", "severity": "high", "file": "fastassert.lock", "line": 14, "pointer": "viewer/search#/description", "detail": "bidi"},
+  {"id": "MCP03.poison.hidden-unicode", "severity": "high", "file": "fastassert.lock", "line": 14, "pointer": "viewer/search#/inputSchema/$defs/D/description", "detail": "tag"},
+  {"id": "MCP03.poison.hidden-unicode", "severity": "high", "file": "fastassert.lock", "line": 14, "pointer": "viewer/search#/inputSchema/properties/q/examples/1", "detail": "zero-width"}
+]

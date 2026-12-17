@@ -1,0 +1,3 @@
+[
+  {"id": "MCP02.roles.role-removed", "severity": "high", "file": "fastassert.lock", "line": 10, "pointer": "admin"}
+]

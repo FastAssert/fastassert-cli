@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "roles": [
+    "viewer",
+    "admin"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "a",
+      "description": "tool a",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "c",
+      "description": "tool c",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "e",
+      "description": "tool e",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "f",
+      "description": "tool f",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "g",
+      "description": "tool g",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "h",
+      "description": "tool h",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "admin",
+      "view": "default",
+      "name": "m",
+      "description": "tool m",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "admin",
+      "view": "default",
+      "name": "n",
+      "description": "tool n",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "admin",
+      "view": "default",
+      "name": "o",
+      "description": "tool o",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "admin",
+      "view": "default",
+      "name": "p",
+      "description": "tool p",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "admin",
+      "view": "default",
+      "name": "q",
+      "description": "tool q",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

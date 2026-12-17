@@ -1,0 +1,5 @@
+id: SURFACE.refresh-needed
+severity: info
+owasp: ""
+message: "The surface differs from fastassert.lock only cosmetically"
+fix: "Run fastassert lock --update to refresh the lockfile"

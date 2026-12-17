@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "roles": [
+    "viewer",
+    "admin"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "list_repos",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "admin",
+      "view": "default",
+      "name": "delete_repo",
+      "description": "Deletes.",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

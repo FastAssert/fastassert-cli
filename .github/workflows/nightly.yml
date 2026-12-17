@@ -1,0 +1,231 @@
+# Nightly (cli#107): rebuild the latest published release on another runner image and compare the
+# bytes, verify its signatures and provenance, and smoke-test what a user installs. The release
+# checklist needs three green nights in a row before v0.1.0: green means rebuild and both smoke legs
+# concluded success, not skipped.
+#
+#   latest   the newest published release (drafts excluded, prereleases included). It runs only on
+#            the public repo; the visibility is read from the API, since the event payload's is
+#            unproven on schedule. A public repo with no published release fails (red until rc.1).
+#   rebuild  checks out refs/tags/<tag>, proves it is on main, builds it twice on ubuntu-24.04-arm
+#            (release.yml builds on ubuntu-24.04), requires exactly the 13 published assets and
+#            byte-identical archives and SHA256SUMS, then verifies each archive's Sigstore bundle
+#            and build attestation with the exact signer identity, plus a canary that a changed
+#            archive fails both. It passes the commit it verified on to smoke.
+#   smoke    after rebuild, on clean Linux and macOS runners and with no token, at the commit rebuild
+#            verified (a moved tag stops it): the tag's install.sh,
+#            pinned to the SHA256SUMS hash rebuild reproduced, installs the release; smoke.sh runs
+#            the gate on it; a tampered archive and a wrong pin must be refused with their messages.
+#
+# Every script comes from the tag's own checkout. GH_TOKEN is set only on the steps that call the
+# API, never in a job env and never in smoke (it runs release binaries).
+name: nightly
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+jobs:
+  latest:
+    if: github.repository == 'FastAssert/fastassert-cli'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.find.outputs.run }}
+      tag: ${{ steps.find.outputs.tag }}
+    steps:
+      - name: the newest published release
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          vis="$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)"
+          case "$vis" in
+            public) ;;
+            private|internal)
+              echo "::notice::the repository is $vis; the nightly runs only on the public repo"
+              echo "run=false" >> "$GITHUB_OUTPUT"
+              exit 0 ;;
+            *) echo "::error::unexpected repository visibility '$vis'"; exit 1 ;;
+          esac
+          # By publishedAt: a release's createdAt is its commit's date, so rc.1 and the final on one
+          # commit tie.
+          tag="$(gh release list -R "$GITHUB_REPOSITORY" --exclude-drafts -L 20 --json tagName,publishedAt --jq 'sort_by(.publishedAt) | last.tagName // ""')"
+          [ -n "$tag" ] || { echo "::error::no published release to rebuild and smoke-test"; exit 1; }
+          # The shape only (one line, v<semver>); rebuild runs the tag's check-tag.sh in full.
+          if [ "$(printf '%s' "$tag" | wc -l)" -ne 0 ] \
+            || ! printf '%s\n' "$tag" | LC_ALL=C grep -E '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$' >/dev/null; then
+            echo "::error::the latest release tag is not a v<semver> tag"; exit 1
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  rebuild:
+    needs: latest
+    if: github.repository == 'FastAssert/fastassert-cli' && needs.latest.outputs.run == 'true'
+    # Another image and host architecture than release.yml's build (ubuntu-24.04): the Go cross-build
+    # does not depend on the host. Fallback if bytes differ for a host reason: macos-latest.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      attestations: read # reading the build attestations
+    env:
+      TAG: ${{ needs.latest.outputs.tag }}
+    outputs:
+      sums_sha256: ${{ steps.compare.outputs.sums_sha256 }}
+      sha: ${{ steps.compare.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ needs.latest.outputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: the tag is strict semver, checked out, and on main
+        run: |
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          # Proved with git first: none of the tag's own scripts runs before its commit is on main.
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          [ "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/$TAG^{commit}")" ]
+          sh scripts/release/check-tag.sh --on-main "$TAG" >/dev/null
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: release tools (goreleaser, syft)
+        run: make release-tools
+      - name: rebuild the tag twice
+        run: sh scripts/release/build-twice.sh --release "$TAG"
+      - name: download the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D published
+      - name: the rebuild is byte-identical to the published release
+        id: compare
+        run: |
+          BUILD_TWICE_LIB=1 . scripts/release/build-twice.sh
+          # Exactly the 13 assets release.yml publishes; anything else attached is refused.
+          release_assets published "$TAG"
+          # The rebuild's own SHA256SUMS names the files compared, never the downloaded one.
+          compare_dists dist published
+          # Written only after the compare: the smoke job's pin and commit come from what was rebuilt here.
+          echo "sums_sha256=$(sha256sum dist/SHA256SUMS | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: the asset contract of the published release
+        run: sh scripts/release/check-dist.sh published "$TAG" --signed --no-exec
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.4
+      - name: signatures and provenance, with the exact signer identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha="$(git rev-parse HEAD)"
+          for a in published/fastassert_*.tar.gz; do
+            cosign verify-blob --bundle "$a.sigstore.json" \
+              --certificate-identity "https://github.com/FastAssert/fastassert-cli/.github/workflows/release.yml@refs/tags/$TAG" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+              --certificate-github-workflow-sha "$sha" "$a"
+            gh attestation verify "$a" --repo "$GITHUB_REPOSITORY" --deny-self-hosted-runners \
+              --signer-workflow FastAssert/fastassert-cli/.github/workflows/release.yml \
+              --signer-digest "$sha" --source-ref "refs/tags/$TAG" --source-digest "$sha"
+          done
+          # Canary, with the same token and flags: a changed archive fails both checks.
+          set -- published/fastassert_*.tar.gz
+          c="$RUNNER_TEMP/canary.tar.gz"
+          cp "$1" "$c"
+          printf 'x' >> "$c"
+          if cosign verify-blob --bundle "$1.sigstore.json" \
+              --certificate-identity "https://github.com/FastAssert/fastassert-cli/.github/workflows/release.yml@refs/tags/$TAG" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+              --certificate-github-workflow-sha "$sha" "$c"; then
+            echo "::error::cosign accepted a changed archive"; exit 1
+          fi
+          if gh attestation verify "$c" --repo "$GITHUB_REPOSITORY" --deny-self-hosted-runners \
+              --signer-workflow FastAssert/fastassert-cli/.github/workflows/release.yml \
+              --signer-digest "$sha" --source-ref "refs/tags/$TAG" --source-digest "$sha"; then
+            echo "::error::gh attestation accepted a changed archive"; exit 1
+          fi
+
+  smoke:
+    needs: [latest, rebuild]
+    if: github.repository == 'FastAssert/fastassert-cli' && needs.latest.outputs.run == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      TAG: ${{ needs.latest.outputs.tag }}
+      SUMS_SHA256: ${{ needs.rebuild.outputs.sums_sha256 }}
+      SHA: ${{ needs.rebuild.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ needs.latest.outputs.tag }}
+          persist-credentials: false
+      - name: the checkout is the commit rebuild verified (the tag has not moved)
+        run: '[ "$(git rev-parse HEAD)" = "$SHA" ]'
+      - name: pin the tag's installer (and a copy with a wrong hash)
+        run: |
+          recipe="$(sed -n '/^# >>> pin recipe$/,/^# <<< pin recipe$/p' install.sh | sed -e '1d' -e '$d' -e 's/^#   //')"
+          [ -n "$recipe" ] || { echo "::error::install.sh documents no pin recipe"; exit 1; }
+          v="$TAG" h="$SUMS_SHA256" in=install.sh out="$RUNNER_TEMP/install.pinned.sh" sh -c "$recipe"
+          first="$(printf '%s' "$SUMS_SHA256" | cut -c1)"
+          if [ "$first" = 0 ]; then flip=1; else flip=0; fi
+          bad="$flip$(printf '%s' "$SUMS_SHA256" | cut -c2-)"
+          v="$TAG" h="$bad" in=install.sh out="$RUNNER_TEMP/install.badpin.sh" sh -c "$recipe"
+      - name: install the release with the pinned installer
+        run: FASTASSERT_INSTALL_DIR="$RUNNER_TEMP/bin" sh "$RUNNER_TEMP/install.pinned.sh"
+      - name: the installed binary works as a gate
+        run: sh scripts/release/smoke.sh "$RUNNER_TEMP/bin/fastassert" "$TAG"
+      - name: a tampered archive is refused
+        run: |
+          real="$(command -v curl)"
+          shim="$RUNNER_TEMP/shim"
+          mkdir -p "$shim"
+          # Runs the real curl with its stdout and exit code untouched, then appends a byte to a
+          # downloaded archive (appending always changes it).
+          cat > "$shim/curl" <<EOF
+          #!/bin/sh
+          out=""; prev=""
+          for a in "\$@"; do [ "\$prev" = "-o" ] && out="\$a"; prev="\$a"; done
+          rc=0; "$real" "\$@" || rc=\$?
+          case "\$out" in *.tar.gz) [ -f "\$out" ] && printf 'x' >> "\$out" ;; esac
+          exit \$rc
+          EOF
+          chmod +x "$shim/curl"
+          d="$RUNNER_TEMP/tampered"
+          mkdir "$d"
+          if PATH="$shim:$PATH" FASTASSERT_INSTALL_DIR="$d" sh "$RUNNER_TEMP/install.pinned.sh" 2> "$RUNNER_TEMP/tampered.err"; then
+            echo "::error::the installer accepted a tampered archive"; exit 1
+          fi
+          cat "$RUNNER_TEMP/tampered.err"
+          grep -F 'CHECKSUM MISMATCH for fastassert_' "$RUNNER_TEMP/tampered.err" >/dev/null \
+            || { echo "::error::the installer failed, but not with the checksum refusal"; exit 1; }
+          if [ -e "$d/fastassert" ]; then echo "::error::a binary was installed"; exit 1; fi
+      - name: a wrong pin is refused
+        run: |
+          d="$RUNNER_TEMP/badpin"
+          mkdir "$d"
+          if FASTASSERT_INSTALL_DIR="$d" sh "$RUNNER_TEMP/install.badpin.sh" 2> "$RUNNER_TEMP/badpin.err"; then
+            echo "::error::the installer accepted a SHA256SUMS that does not match its pin"; exit 1
+          fi
+          cat "$RUNNER_TEMP/badpin.err"
+          grep -F 'does not match the hash pinned in this installer' "$RUNNER_TEMP/badpin.err" >/dev/null \
+            || { echo "::error::the installer failed, but not with the pin refusal"; exit 1; }
+          if [ -e "$d/fastassert" ]; then echo "::error::a binary was installed"; exit 1; fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: vars.NPM_PUBLISH == 'true'
+        with:
+          node-version: 24
+      - name: the npm package
+        if: vars.NPM_PUBLISH == 'true'
+        run: |
+          v="$(npm_config_ignore_scripts=true npx -y "fastassert@${TAG#v}" version)"
+          [ "$v" = "fastassert $TAG" ] || { echo "::error::npx fastassert version printed '$v'"; exit 1; }

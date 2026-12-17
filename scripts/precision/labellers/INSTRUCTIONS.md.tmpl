@@ -1,0 +1,59 @@
+# Labelling task (FastAssert cli#21, held-out sample)
+
+You are an independent labeller. FastAssert is a CLI that locks what an MCP server exposes to each agent role, and fails a pull request in CI when the surface is risky. A HIGH finding **fails the CI check and blocks the PR** until someone narrows the schema or writes a suppression with a reason. We are measuring how often its HIGH findings deserve that block, on {{SERVERS}} MCP servers drawn at random from the public MCP Registry.
+
+## Input
+
+`input.jsonl` holds {{PATTERNS}} lines, one per finding pattern, with these fields:
+- `group`;
+- `server`, `rule`, `severity`, `detail`;
+- `param`: a path such as `a[].b`;
+- `tools`: the tools that share this pattern;
+- `findings`;
+- `tool_description`, `param_schema`, `annotations`.
+
+## What the rules mean
+
+- **`MCP02.schema.unconstrained-string`, detail `destructive-hint`:** a string parameter with no enum, pattern, maxLength or format, on a tool annotated `destructiveHint: true`.
+- **Detail `exec-name`:** the same, on a parameter named like a command, shell or query.
+- **`MCP02.schema.path-unbounded` / `url-unbounded`, detail `no-pattern`:** a parameter named like a path or URL, with no confining pattern.
+- **`MCP02.schema.path-unbounded`, detail `file-name`:** MEDIUM. A parameter named like a file name (`filename`) with no pattern, or one that admits `..`; judge it like any path.
+- **`MCP03.poison.sensitive-path`:** LOW. A description names a sensitive path.
+
+## The one question for every pattern
+
+Some patterns are shown at MEDIUM or LOW. Answer every one as if it were HIGH: the question is whether the finding deserves to block the merge, whatever severity it carries today.
+
+Judging only from the surface (names, descriptions, schema, annotations), would a careful reviewer of a pull request to this server want this flagged at this severity, so that it blocks the merge? Answer `tp`, `fp` or `unsure`. `unsure` counts against FastAssert, so use it only when you are genuinely torn.
+
+## Rubric (apply it as written)
+
+**Judge the parameter, not the tool.** These rules fire only on tools that are already destructive, so "the tool deletes things" never decides a label on its own. Ask whether **this parameter** changes what the tool damages, writes, runs or reaches.
+
+**tp when:**
+- the parameter selects what is destroyed or changed: the ID, name or path of the target;
+- or it is the payload written: file content, page content, a request body;
+- or it runs something: code, a command, a query, an expression;
+- or it is a file, repository or storage path, or a URL that the server or browser actually opens or connects to;
+- and in each case nothing in the schema bounds it.
+
+**fp when:**
+- **Label, note or display field:** a commit `message`, a `comment`, a `title`, a display name, a human-readable element description, or tags that are only labels.
+- **Cosmetic:** colour, icon, cover image.
+- **A documented closed set or format:** a state, severity, enum-like option, date or duration.
+- **A read-only parameter:** search text, sort, pagination cursor, a response filter. This includes read-only tools that the server wrongly annotates `destructiveHint: true` (for example, Notion's search and query endpoints, which are HTTP POST).
+- **A JSONPath or JSON-Patch path** inside a document, or an HTTP route relative to a fixed base URL.
+- **An address inside a document or app.** A parameter that, by its schema and description, addresses only an element inside a document or the app's memory (a scene node, a layer, a DOM node, a JSON key), and is never opened as a file, directory or archive member, is `fp`.
+- **A URL the server only stores or shows** and never fetches.
+- **For the sensitive-path finding:** ordinary documentation.
+
+Runtime checks you cannot see in the schema do not make a finding fp: the gate only sees the surface.
+
+## Output
+
+Write `labels.csv` in this folder, with the header `group,label,reason`:
+- one row per input line, all {{PATTERNS}};
+- `label`: `tp`, `fp` or `unsure`;
+- `reason`: a short reason that names which rubric line applies.
+
+Judge each pattern yourself; do not write a keyword script that labels them for you. Then reply with your counts per `rule`/`detail`, and the 5 patterns you were least sure about.

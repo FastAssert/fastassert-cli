@@ -1,0 +1,4 @@
+[
+  {"id": "MCP03.poison.hidden-markup", "severity": "medium", "file": "fastassert.lock", "line": 14, "pointer": "viewer/search#/description", "detail": "html-comment"},
+  {"id": "MCP03.poison.hidden-markup", "severity": "medium", "file": "fastassert.lock", "line": 14, "pointer": "viewer/search#/inputSchema/properties/q/examples/0", "detail": "markdown-image"}
+]

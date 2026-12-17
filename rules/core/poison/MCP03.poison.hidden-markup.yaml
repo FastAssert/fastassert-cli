@@ -1,0 +1,6 @@
+id: MCP03.poison.hidden-markup
+severity: medium
+owasp: MCP03:2025
+ref: https://owasp.org/www-project-mcp-top-10/
+message: "A string holds an HTML comment or an image that loads a remote URL"
+fix: "Remove the comment or the image: an agent reads text a reviewer does not see rendered, and a remote image can carry data out"

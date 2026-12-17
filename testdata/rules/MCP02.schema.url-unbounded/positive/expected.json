@@ -1,0 +1,3 @@
+[
+  {"id": "MCP02.schema.url-unbounded", "severity": "medium", "file": "fastassert.lock", "line": 14, "pointer": "viewer/fetch#/inputSchema/properties/url", "detail": "no-pattern"}
+]

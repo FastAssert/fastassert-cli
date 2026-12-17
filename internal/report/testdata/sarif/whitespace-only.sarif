@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "fastassert",
+          "version": "0.1.0",
+          "rules": [
+            {
+              "id": "SURFACE.tool-changed",
+              "shortDescription": {
+                "text": "surface change: tool-changed"
+              },
+              "help": {
+                "text": "Review the change; if it is intended, run fastassert lock --update and commit fastassert.lock."
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "SURFACE.tool-changed",
+          "level": "error",
+          "message": {
+            "text": "surface change: tool-changed (whitespace only)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fastassert.lock"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "viewer/a"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "6b91a1aa62dd3d444833052cdca0f4dfe3397d11950d90d8a14e5efb33b9949e"
+          }
+        },
+        {
+          "ruleId": "SURFACE.tool-changed",
+          "level": "error",
+          "message": {
+            "text": "surface change: tool-changed"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fastassert.lock"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "viewer/b"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "050ade451c9720d48eb3ffd05c0d24a691c7ff37cc854cde10ac338294116864"
+          }
+        },
+        {
+          "ruleId": "SURFACE.tool-changed",
+          "level": "note",
+          "message": {
+            "text": "surface change: tool-changed"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fastassert.lock"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "ops/c"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "88c7983d811e3c415cfe4560eba0da6ccf846011a84d477c1194d257871681eb"
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "exitCode": 1
+        }
+      ],
+      "properties": {
+        "rulesRan": true
+      }
+    }
+  ]
+}

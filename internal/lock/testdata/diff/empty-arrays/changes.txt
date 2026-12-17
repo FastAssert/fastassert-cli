@@ -1,0 +1,3 @@
+tool-added role="viewer" view="default" key="a" fields=[] line=10
+prompt-added role="viewer" view="default" key="p" fields=[] line=11
+resource-added role="viewer" view="default" key="file:///r" fields=[] line=12

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "role": "viewer",
+  "view": "extra",
+  "runId": "run1",
+  "producer": {
+    "name": "test",
+    "version": "1"
+  },
+  "server": {
+    "name": "demo",
+    "protocolVersion": "2025-06-18",
+    "version": "1.0"
+  },
+  "tools": [],
+  "prompts": [],
+  "resources": [],
+  "evidence": []
+}

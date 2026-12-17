@@ -1,0 +1,3 @@
+# want: fastassert.yaml:3: field flavour not found
+schemaVersion: 1
+flavour: x

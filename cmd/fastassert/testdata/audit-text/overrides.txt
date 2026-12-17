@@ -1,0 +1,15 @@
+PASS: fastassert.lock match; no finding at or above high
+fastassert.lock: match
+audited: working tree, 1 role, 2 tools, fastassert dev
+override: MCP02.schema.path-unbounded severity medium ("health checks take a route")
+override: MCP02.schema.url-unbounded severity off ("fetch is sandboxed")
+override: MCP02.roles.destructive-visible-low params.names +archive ("archive deletes")
+
+MEDIUM: 1, below failOn high
+  MCP02.schema.path-unbounded: A path parameter is not confined to one directory
+    health_check › health_check_path  [no-pattern]  fastassert.lock:22  [overridden]
+    fix: Pin it in the schema (an enum, or an anchored directory or file-name pattern that rejects ..). If the path cannot be known in advance, resolve it on the server under one base directory (realpath, os.Root or openat2 RESOLVE_BENEATH), refuse .ssh, .aws, .gnupg and .env, confirm writes, deletes and uploads, and suppress with a reason and expiry
+
+info: 1 hidden (MCP02.schema.unconstrained-string 1); --all shows them
+--all prints the location to suppress
+findings: 2 (critical 0, high 0, medium 1, low 0, info 1), 0 suppressed, 0 at or above high

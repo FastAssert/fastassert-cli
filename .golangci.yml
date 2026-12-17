@@ -1,0 +1,31 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - gosec
+    - errorlint
+    - misspell
+    - depguard
+  settings:
+    depguard:
+      rules:
+        # No telemetry (README): the binary makes no network requests of its own.
+        no-network:
+          files:
+            - "!$test"
+          deny:
+            - pkg: "net$"
+              desc: "fastassert makes no network requests (README, no telemetry)"
+            - pkg: net/http
+              desc: "fastassert makes no network requests (README, no telemetry)"
+            - pkg: net/rpc
+              desc: "fastassert makes no network requests (README, no telemetry)"
+            - pkg: net/smtp
+              desc: "fastassert makes no network requests (README, no telemetry)"
+            - pkg: crypto/tls
+              desc: "fastassert makes no network requests (README, no telemetry)"
+
+formatters:
+  enable:
+    - gofmt

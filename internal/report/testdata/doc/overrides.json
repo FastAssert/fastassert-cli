@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "fastassert": {
+    "version": "0.1.0"
+  },
+  "generatedAt": "2026-11-20T10:11:12Z",
+  "surface": {
+    "method": "test",
+    "verifiedBy": null,
+    "lockfile": "fastassert.lock",
+    "status": "match",
+    "reasons": [],
+    "changes": []
+  },
+  "rules": {
+    "ran": true,
+    "reason": null,
+    "failOn": "high",
+    "skipped": [],
+    "overrides": [
+      {
+        "rule": "MCP02.schema.path-unbounded",
+        "severity": "medium",
+        "reason": "health checks take a route \u003credacted:github-token\u003e"
+      },
+      {
+        "rule": "MCP02.schema.url-unbounded",
+        "severity": "off",
+        "reason": "fetch is sandboxed"
+      },
+      {
+        "rule": "MCP02.roles.destructive-visible-low",
+        "params": {
+          "names": {
+            "add": [
+              "archive"
+            ]
+          }
+        },
+        "reason": "archive deletes"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "MCP02.schema.path-unbounded",
+      "owasp": "MCP02:2025",
+      "severity": "medium",
+      "engine": "fastassert",
+      "location": {
+        "file": "fastassert.lock",
+        "line": 22,
+        "pointer": "viewer/health_check#/inputSchema/properties/health_check_path"
+      },
+      "message": "msg MCP02.schema.path-unbounded",
+      "fix": "fix MCP02.schema.path-unbounded",
+      "suppressed": false,
+      "overridden": true
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 1,
+    "low": 0,
+    "info": 0,
+    "suppressed": 0,
+    "failing": 0,
+    "exit": 0
+  }
+}

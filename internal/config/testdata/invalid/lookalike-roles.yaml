@@ -1,0 +1,3 @@
+# want: fastassert.yaml:3: field Roles not found
+schemaVersion: 1
+Roles: [a]

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "method": "dump",
+  "role": "viewer",
+  "view": "default",
+  "runId": "run1",
+  "producer": {
+    "name": "test",
+    "version": "1"
+  },
+  "server": {
+    "name": "other",
+    "protocolVersion": "2025-06-18",
+    "version": "1.0"
+  },
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "a",
+      "description": "d a",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": []
+}

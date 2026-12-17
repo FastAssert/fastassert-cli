@@ -1,0 +1,3 @@
+# want: fastassert.yaml:3: mapping key "server" already defined at line 2
+server: a
+server: b

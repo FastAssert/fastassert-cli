@@ -1,0 +1,6 @@
+# want: fastassert.yaml:6: mapping key "rule" already defined at line 4
+schemaVersion: 1
+suppressions:
+  - rule: a
+    reason: r
+    rule: b

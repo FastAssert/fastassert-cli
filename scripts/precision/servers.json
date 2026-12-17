@@ -1,0 +1,240 @@
+{
+ "_comment": "cli#21 precision sample: the final 10, chosen by two smoke runs on 2026-11-16 (expected_min_tools = the counts measured there). Revision after Gemini 2026-11-16: playwright is one role with --caps=vision,pdf (caps add features, not privilege); memory swapped for desktop-commander so exec-like parameters are exercised. Pins >= 2 weeks old. Not in the sample: supabase (tools/list needs the network), aws-api (downloads a service reference at startup), stripe (no initialize answer offline), postgres-mcp 0.3.0 (pins pglast 7.2.0, which does not resolve), mcp-server-time (2 tools; dropped to keep 10). Credentials are obvious dummies; the servers run offline.",
+ "servers": [
+  {
+   "name": "github",
+   "spdx": "MIT",
+   "source_commit": "b98d115bbb080e9555466a96656ec4df605aea21",
+   "install": {
+    "kind": "go",
+    "package": "github.com/github/github-mcp-server/v2/cmd/github-mcp-server",
+    "version": "v2.0.3",
+    "go": "1.27"
+   },
+   "bin": [
+    "github-mcp-server",
+    "stdio"
+   ],
+   "env": {
+    "GITHUB_PERSONAL_ACCESS_TOKEN": "dummy-not-a-secret"
+   },
+   "roles": {
+    "readonly": [
+     "--read-only",
+     "--toolsets",
+     "all"
+    ],
+    "full": [
+     "--toolsets",
+     "all"
+    ]
+   },
+   "expected_min_tools": {
+    "readonly": 57,
+    "full": 91
+   },
+   "more_than": {
+    "full": "readonly"
+   }
+  },
+  {
+   "name": "grafana",
+   "spdx": "Apache-2.0",
+   "source_commit": "cb8e115d9d25bb73bcabccc68f935c7b94967d1f",
+   "install": {
+    "kind": "go",
+    "package": "github.com/grafana/mcp-grafana/v2/cmd/mcp-grafana",
+    "version": "v2.2.0"
+   },
+   "bin": [
+    "mcp-grafana"
+   ],
+   "env": {
+    "GRAFANA_URL": "http://127.0.0.1:9",
+    "GRAFANA_SERVICE_ACCOUNT_TOKEN": "dummy-not-a-secret"
+   },
+   "roles": {
+    "readonly": [
+     "-disable-write"
+    ],
+    "full": []
+   },
+   "expected_min_tools": {
+    "readonly": 63,
+    "full": 80
+   },
+   "more_than": {
+    "full": "readonly"
+   }
+  },
+  {
+   "name": "playwright",
+   "spdx": "Apache-2.0",
+   "source_commit": "be26c080edfae7c761db1e757c4aff9f6453b4d7",
+   "install": {
+    "kind": "npm",
+    "package": "@playwright/mcp",
+    "version": "0.0.84"
+   },
+   "bin": [
+    "playwright-mcp"
+   ],
+   "env": {},
+   "roles": {
+    "default": [
+     "--caps=vision,pdf"
+    ]
+   },
+   "expected_min_tools": {
+    "default": 32
+   }
+  },
+  {
+   "name": "notion",
+   "spdx": "MIT",
+   "source_commit": "cf16e5c20bfbfb98ecec1227f210ef0ae3abebe5",
+   "install": {
+    "kind": "npm",
+    "package": "@notionhq/notion-mcp-server",
+    "version": "2.6.1"
+   },
+   "bin": [
+    "notion-mcp-server"
+   ],
+   "env": {
+    "NOTION_TOKEN": "ntn_dummynotasecret"
+   },
+   "roles": {
+    "default": []
+   },
+   "expected_min_tools": {
+    "default": 24
+   }
+  },
+  {
+   "name": "filesystem",
+   "spdx": "MIT",
+   "source_commit": "npm 2.1.0 (no gitHead; image digest in pins.txt)",
+   "install": {
+    "kind": "npm",
+    "package": "@modelcontextprotocol/server-filesystem",
+    "version": "2.1.0"
+   },
+   "bin": [
+    "mcp-server-filesystem",
+    "/tmp"
+   ],
+   "env": {},
+   "roles": {
+    "default": []
+   },
+   "expected_min_tools": {
+    "default": 14
+   }
+  },
+  {
+   "name": "everything",
+   "spdx": "MIT",
+   "source_commit": "npm 2.1.0 (no gitHead; image digest in pins.txt)",
+   "install": {
+    "kind": "npm",
+    "package": "@modelcontextprotocol/server-everything",
+    "version": "2.1.0"
+   },
+   "bin": [
+    "mcp-server-everything"
+   ],
+   "env": {},
+   "roles": {
+    "default": []
+   },
+   "expected_min_tools": {
+    "default": 22
+   }
+  },
+  {
+   "name": "git",
+   "spdx": "MIT",
+   "source_commit": "PyPI 2026.10.28 (modelcontextprotocol/servers; image digest in pins.txt)",
+   "install": {
+    "kind": "pypi",
+    "package": "mcp-server-git",
+    "version": "2026.10.28"
+   },
+   "bin": [
+    "mcp-server-git"
+   ],
+   "env": {},
+   "roles": {
+    "default": []
+   },
+   "expected_min_tools": {
+    "default": 12
+   },
+   "apt": [
+    "git"
+   ]
+  },
+  {
+   "name": "terraform",
+   "spdx": "MPL-2.0",
+   "source_commit": "3781509a674482ca7e2821fab8159a25e3b29bdf",
+   "install": {
+    "kind": "go",
+    "package": "github.com/hashicorp/terraform-mcp-server/cmd/terraform-mcp-server",
+    "version": "v1.4.1"
+   },
+   "bin": [
+    "terraform-mcp-server",
+    "stdio"
+   ],
+   "env": {},
+   "roles": {
+    "default": []
+   },
+   "expected_min_tools": {
+    "default": 9
+   }
+  },
+  {
+   "name": "desktop-commander",
+   "spdx": "MIT",
+   "source_commit": "7251da501d760e6eb5f95d802d9b42c741190950",
+   "install": {
+    "kind": "npm",
+    "package": "@wonderwhy-er/desktop-commander",
+    "version": "0.3.1"
+   },
+   "bin": [
+    "desktop-commander"
+   ],
+   "env": {},
+   "roles": {
+    "default": []
+   },
+   "expected_min_tools": {
+    "default": 25
+   }
+  },
+  {
+   "name": "fetch",
+   "spdx": "MIT",
+   "source_commit": "PyPI 2026.10.28 (modelcontextprotocol/servers; image digest in pins.txt)",
+   "install": {
+    "kind": "pypi",
+    "package": "mcp-server-fetch",
+    "version": "2026.10.28"
+   },
+   "bin": [
+    "mcp-server-fetch"
+   ],
+   "env": {},
+   "roles": {
+    "default": []
+   },
+   "expected_min_tools": {
+    "default": 1
+   }
+  }
+ ]
+}

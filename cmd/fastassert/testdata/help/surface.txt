@@ -1,0 +1,35 @@
+fastassert surface - write a surface file from a test helper's envelope on stdin
+
+Usage:
+  fastassert surface --stdin (--write | --print) [flags]
+
+Reads the version 1 envelope a test helper such as @fastassert/mcp-test sends on
+stdin, and writes .fastassert/surface/<role>.json (<role>@<view>.json for a
+--view other than default), or prints it with --print. The test helpers run it
+for you. --stdin and one of --write or --print are required.
+
+Flags:
+  --print        print the surface file to stdout instead of writing it
+  --role <role>  the role the surface belongs to (default "default")
+  --stdin        read the envelope from standard input (required)
+  --view <view>  the view of the role the surface belongs to (default "default")
+  --write        write .fastassert/surface/<role>.json, or <role>@<view>.json
+                 for another view
+  -h, --help     print this help
+
+Examples:
+  fastassert surface --stdin --write
+  fastassert surface --stdin --role viewer --write
+  fastassert surface --stdin --print
+
+Exit codes:
+  0  the surface file written or printed
+  2  a flag or envelope format error, a run ID that does not match the run
+     marker, or, with --write, a case-only name (a file in .fastassert/surface/
+     in another letter case)
+  3  bad page data, or an I/O error
+  4  a cap or an unsafe path
+
+Learn more:
+  fastassert --help
+  https://mcp.fastassert.ai/docs

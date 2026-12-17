@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "demo",
+    "protocolVersions": [
+      "2025-06-18"
+    ]
+  },
+  "roles": [
+    "viewer"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "read_file",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "ruleId": "SURFACE.pagination-unbounded",
+      "kind": "tools",
+      "key": ""
+    }
+  ],
+  "views": []
+}

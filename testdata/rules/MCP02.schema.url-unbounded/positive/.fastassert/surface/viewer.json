@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "role": "viewer",
+  "view": "default",
+  "runId": "run-1",
+  "producer": {
+    "name": "fixture",
+    "version": "0"
+  },
+  "server": {
+    "name": "demo",
+    "protocolVersion": "2025-06-18",
+    "version": "1.0.0"
+  },
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "fetch",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": []
+}

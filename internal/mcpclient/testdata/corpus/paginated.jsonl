@@ -1,0 +1,3 @@
+{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"t1","inputSchema":{"type":"object"}}],"nextCursor":"page2"}}
+{"jsonrpc":"2.0","id":3,"result":{"tools":[{"name":"t2","inputSchema":{"type":"object"}}],"nextCursor":"page3"}}
+{"jsonrpc":"2.0","id":4,"result":{"tools":[{"name":"t3","inputSchema":{"type":"object"}}]}}

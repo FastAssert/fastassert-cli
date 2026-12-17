@@ -1,0 +1,5 @@
+role-added role="admin" view="" key="" fields=[] line=0
+role-added role="viewer" view="" key="" fields=[] line=0
+tool-added role="admin" view="default" key="c" fields=[] line=0
+tool-added role="viewer" view="default" key="a" fields=[] line=0
+prompt-added role="viewer" view="default" key="p" fields=[] line=0

@@ -1,0 +1,66 @@
+fastassert dump - start the server and write what it exposes as surface files
+
+Usage:
+  fastassert dump --cmd <command> [flags]
+
+For a server with no test suite. Starts it with /bin/sh -c <command> in this
+directory, lists its tools, prompts and resources, and writes
+.fastassert/surface/<role>.json and the run marker. Stdout lists the written
+paths; then run fastassert lock --update (first time) or fastassert audit.
+
+Roles: default, when roles: in fastassert.yaml is absent or lists it, and each
+role under ci.roleEnv. Each role is listed from its own start of the server,
+with that role's pairs. A server that does not answer server/discover (an older
+MCP server) is started twice for the first role: the first start detects its
+protocol era. A role listed only in roles: is not dumped. --role picks one of
+these.
+
+A plain dump replaces all surface files and the run marker; --crosscheck writes
+only .fastassert/crosscheck/. The server gets PATH, a fresh empty HOME and the
+env: names of fastassert.yaml.
+
+The server runs with this job's privileges. The clean environment is hygiene,
+not isolation: the network is not isolated and containment is best-effort. On
+macOS the server can also read this shell's environment, and processes that
+detach (setsid and a double fork) are not tracked and can outlive dump.
+
+In CI (CI set), --base is required: fastassert.yaml is read from that commit,
+never from the change. Linux and macOS only in v0.1.
+
+Flags:
+  --allow-sensitive-env         forward env: and ci.roleEnv names that look
+                                sensitive (TOKEN, SECRET, KEY, PASSWORD,
+                                CREDENTIAL, AUTH)
+  --base <rev>                  read fastassert.yaml from commit rev (CI only,
+                                where it is required)
+  --cmd <command>               the server command, run as /bin/sh -c <command>
+                                (required)
+  --crosscheck                  write .fastassert/crosscheck/ only; leave the
+                                surface files and run marker as they are
+  --role <role>                 dump one role only: default or a ci.roleEnv role
+  --startup-timeout <duration>  the time each server start and handshake may
+                                take, as a duration such as 30s or 2m (default
+                                15s)
+  -h, --help                    print this help
+
+Examples:
+  fastassert dump --cmd "node dist/server.js"
+  fastassert dump --cmd "python -m my_server" --role viewer
+  fastassert dump --cmd "node dist/server.js" --startup-timeout 1m
+
+Exit codes:
+  0  the surface files written
+  2  a usage or config error, an unsupported OS, a role dump cannot reproduce,
+     PATH or HOME in env:, or a case-only name (fastassert.yaml in the working
+     tree or a commit, or a file in .fastassert/surface/ or
+     .fastassert/crosscheck/, in another letter case)
+  3  the server would not start, a protocol error, an I/O error, a git error, or
+     a --base commit this clone does not hold
+  4  refused: names that look sensitive without --allow-sensitive-env, CI
+     without --base, --base all zeros, resolving to HEAD itself, or not an
+     ancestor of HEAD, a forwarded value in a surface, a cap or time budget, a
+     signal, a containment error, or an unsafe path
+
+Learn more:
+  fastassert --help
+  https://mcp.fastassert.ai/docs

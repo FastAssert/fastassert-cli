@@ -1,0 +1,21 @@
+{
+  "name": "fastassert",
+  "version": "0.0.0-dev",
+  "description": "FastAssert MCP CLI: the contract lockfile and CI gate for what your MCP server exposes to each agent role.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FastAssert/fastassert-cli.git"
+  },
+  "homepage": "https://mcp.fastassert.ai",
+  "bin": {
+    "fastassert": "bin/fastassert"
+  },
+  "files": [
+    "bin/"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "optionalDependencies": {}
+}

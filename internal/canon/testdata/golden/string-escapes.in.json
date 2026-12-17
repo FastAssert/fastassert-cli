@@ -1,0 +1,1 @@
+{"schemaVersion": 1, "method": "test", "roles": ["default"], "server": {"name": "s"}, "tools": [{"role": "default", "name": "esc", "description": "Use <b> & \"quotes\", a back\\slash,\ta tab and a line\u2028separator; DEL\u007f; ctl\u0001.", "inputSchema": {"type": "object"}}]}

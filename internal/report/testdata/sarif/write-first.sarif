@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "fastassert",
+          "version": "0.1.0",
+          "rules": [
+            {
+              "id": "SURFACE.progressive-discovery",
+              "shortDescription": {
+                "text": "msg SURFACE.progressive-discovery"
+              },
+              "help": {
+                "text": "fix SURFACE.progressive-discovery"
+              }
+            },
+            {
+              "id": "SURFACE.role-added",
+              "shortDescription": {
+                "text": "surface change: role-added"
+              },
+              "help": {
+                "text": "Review the change; if it is intended, run fastassert lock --update and commit fastassert.lock."
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "SURFACE.role-added",
+          "level": "note",
+          "message": {
+            "text": "surface change: role-added"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fastassert.lock"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "#/roles/viewer"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "a79de540323846f807d26e03798b46174500cf97808de427020d46bb3dafb5ac"
+          }
+        },
+        {
+          "ruleId": "SURFACE.progressive-discovery",
+          "level": "warning",
+          "message": {
+            "text": "msg SURFACE.progressive-discovery"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fastassert.lock"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "viewer/search_tools"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7029f3b3f3beb17c852e9b757d3ef433b8b24077fe9f0ad4897614e3824c3536"
+          },
+          "properties": {
+            "severity": "medium"
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "exitCode": 0
+        }
+      ],
+      "properties": {
+        "rulesRan": true
+      }
+    }
+  ]
+}

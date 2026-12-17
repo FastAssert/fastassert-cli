@@ -1,0 +1,4 @@
+[
+  {"id": "MCP02.roles.destructive-visible-low", "severity": "high", "file": "fastassert.lock", "line": 15, "pointer": "viewer/delete_user", "detail": "destructive-hint"},
+  {"id": "MCP02.roles.destructive-visible-low", "severity": "medium", "file": "fastassert.lock", "line": 28, "pointer": "viewer/purgeCache", "detail": "destructive-name"}
+]

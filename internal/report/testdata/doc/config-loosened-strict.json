@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "fastassert": {
+    "version": "0.1.0"
+  },
+  "generatedAt": "2026-11-20T10:11:12Z",
+  "surface": {
+    "method": "test",
+    "verifiedBy": null,
+    "lockfile": "fastassert.lock",
+    "status": "match",
+    "reasons": [],
+    "changes": []
+  },
+  "rules": {
+    "ran": true,
+    "reason": null,
+    "failOn": "critical",
+    "skipped": []
+  },
+  "findings": [
+    {
+      "id": "GATE.config-loosened",
+      "owasp": null,
+      "severity": "high",
+      "engine": "fastassert",
+      "location": {
+        "file": "fastassert.yaml",
+        "line": null,
+        "pointer": "suppressions/MCP02.schema.path-unbounded viewer/read"
+      },
+      "message": "a change to fastassert.yaml loosens the CI gate",
+      "fix": "revert the change, or make it in the base branch first; approvals arrive with the Action (v0.1.x)",
+      "suppressed": false
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 1,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "suppressed": 0,
+    "failing": 1,
+    "exit": 1
+  }
+}

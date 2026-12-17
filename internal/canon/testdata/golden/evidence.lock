@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "s"
+  },
+  "roles": [
+    "viewer",
+    "admin"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "t",
+      "inputSchema": {}
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "ruleId": "MCP02.a",
+      "kind": "cut",
+      "key": "a",
+      "digest": "sha256:01"
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "ruleId": "MCP02.a",
+      "kind": "skipped",
+      "key": "b"
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "ruleId": "MCP02.a",
+      "kind": "skipped",
+      "key": "b",
+      "digest": "sha256:01"
+    },
+    {
+      "role": "admin",
+      "view": "default",
+      "ruleId": "MCP02.a",
+      "kind": "skipped",
+      "key": "b",
+      "digest": "sha256:aa"
+    },
+    {
+      "role": "admin",
+      "view": "repos",
+      "ruleId": "MCP02.b",
+      "kind": "cut",
+      "key": "z",
+      "digest": "sha256:bb"
+    }
+  ],
+  "views": []
+}

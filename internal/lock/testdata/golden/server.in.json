@@ -1,0 +1,2 @@
+{"schemaVersion":1,"method":"live","server":{"protocolVersions":["2024-11-05","2025-06-18"],"name":"github"},"roles":["viewer"],
+ "tools":[{"role":"viewer","name":"x","inputSchema":{}}]}

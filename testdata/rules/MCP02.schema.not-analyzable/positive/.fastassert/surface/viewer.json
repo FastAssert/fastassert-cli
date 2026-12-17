@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "role": "viewer",
+  "view": "default",
+  "runId": "run-1",
+  "producer": {
+    "name": "fixture",
+    "version": "0"
+  },
+  "server": {
+    "name": "demo",
+    "protocolVersion": "2025-06-18",
+    "version": "1.0.0"
+  },
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "anchor",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "x": {
+            "$ref": "#anchor"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "read_file",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "pattern": "(?i)^/srv/data/[a-z]+$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": []
+}

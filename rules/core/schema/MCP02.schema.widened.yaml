@@ -1,0 +1,6 @@
+id: MCP02.schema.widened
+severity: high
+owasp: MCP02:2025
+ref: https://owasp.org/www-project-mcp-top-10/
+message: "A tool input schema now accepts more than the locked one"
+fix: "Narrow the schema back, or review the change and run fastassert lock --update to accept it"

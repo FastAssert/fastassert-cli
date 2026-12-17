@@ -1,0 +1,4 @@
+[
+  {"id": "MCP02.schema.not-analyzable", "severity": "high", "file": "fastassert.lock", "line": 14, "pointer": "viewer/anchor#/inputSchema/properties/x", "detail": "ref-unfollowed"},
+  {"id": "MCP02.schema.not-analyzable", "severity": "high", "file": "fastassert.lock", "line": 28, "pointer": "viewer/read_file#/inputSchema/properties/path", "detail": "pattern-unanalysable"}
+]

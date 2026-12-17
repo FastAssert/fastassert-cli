@@ -1,0 +1,4 @@
+# want: anchors and aliases are not allowed
+schemaVersion: 1
+base: &b {a: 1}
+ci: *b

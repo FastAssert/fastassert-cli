@@ -1,0 +1,3 @@
+# want: anchors and aliases are not allowed
+schemaVersion: 1
+env: &e [A]

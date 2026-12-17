@@ -1,0 +1,6 @@
+id: MCP02.schema.additional-properties
+severity: info
+owasp: MCP02:2025
+ref: https://owasp.org/www-project-mcp-top-10/
+message: "An object schema allows properties it does not declare"
+fix: "Set additionalProperties to false so the tool accepts only the declared parameters"

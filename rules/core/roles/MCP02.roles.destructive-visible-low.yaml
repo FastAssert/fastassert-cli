@@ -1,0 +1,8 @@
+id: MCP02.roles.destructive-visible-low
+severity: high
+owasp: MCP02:2025
+ref: https://owasp.org/www-project-mcp-top-10/
+message: "A destructive tool is visible to a role below the top role"
+fix: "Remove the tool from the lower role, or declare the role order so this role is the top role"
+params:
+  names: [delete, del, remove, rm, drop, destroy, purge, truncate, wipe, erase, kill, terminate, revoke, reset, overwrite, shutdown, uninstall, unlink]

@@ -1,0 +1,3 @@
+[
+  {"id": "MCP02.schema.additional-properties", "severity": "info", "file": "fastassert.lock", "line": 14, "pointer": "viewer/count#/inputSchema"}
+]

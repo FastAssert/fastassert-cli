@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "roles": [
+    "viewer",
+    "admin"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "list_repos",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "admin",
+      "view": "default",
+      "name": "delete_repo",
+      "description": "Deletes.",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "ruleId": "MCP03.poison.description-truncated",
+      "kind": "tools",
+      "key": "list_repos",
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000002"
+    },
+    {
+      "role": "admin",
+      "view": "default",
+      "ruleId": "SURFACE.pagination-unbounded",
+      "kind": "tools",
+      "key": ""
+    }
+  ],
+  "views": []
+}

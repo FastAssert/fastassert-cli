@@ -1,0 +1,9 @@
+[
+  {"id": "SURFACE.progressive-discovery", "severity": "medium", "file": "fastassert.lock", "line": 14, "pointer": "viewer/call_capability"},
+  {"id": "SURFACE.progressive-discovery", "severity": "medium", "file": "fastassert.lock", "line": 43, "pointer": "viewer/gateway"},
+  {"id": "SURFACE.progressive-discovery", "severity": "medium", "file": "fastassert.lock", "line": 59, "pointer": "viewer/get_capability_schema"},
+  {"id": "SURFACE.progressive-discovery", "severity": "medium", "file": "fastassert.lock", "line": 72, "pointer": "viewer/list_all_capabilities"},
+  {"id": "SURFACE.progressive-discovery", "severity": "medium", "file": "fastassert.lock", "line": 81, "pointer": "viewer/load_github"},
+  {"id": "SURFACE.progressive-discovery", "severity": "medium", "file": "fastassert.lock", "line": 97, "pointer": "viewer/search_capabilities"},
+  {"id": "SURFACE.progressive-discovery", "severity": "medium", "file": "fastassert.lock", "line": 110, "pointer": "viewer/search_tools"}
+]

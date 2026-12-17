@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "s"
+  },
+  "roles": [
+    "default"
+  ],
+  "tools": [
+    {
+      "role": "default",
+      "view": "default",
+      "name": "esc",
+      "description": "Use <b> & \"quotes\", a back\\slash,\ta tab and a line separator; DEL; ctl\u0001.",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

@@ -1,0 +1,5 @@
+id: SURFACE.pagination-unbounded
+severity: high
+owasp: ""
+message: "The listing did not reach its last page, so the locked surface is incomplete"
+fix: "Fix the server's pagination so nextCursor ends; fastassert reads at most 500 pages"

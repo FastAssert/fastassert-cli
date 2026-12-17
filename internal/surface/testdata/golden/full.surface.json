@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "role": "viewer",
+  "view": "default",
+  "runId": "run-1",
+  "producer": {
+    "name": "@fastassert/mcp-test",
+    "version": "0.1.0"
+  },
+  "server": {
+    "name": "demo",
+    "protocolVersion": "2025-06-18",
+    "version": "1.2.3"
+  },
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "echo",
+      "description": "Echo text.",
+      "inputSchema": {
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "ping",
+      "description": "Ping."
+    }
+  ],
+  "prompts": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "greet",
+      "description": "Greet someone."
+    }
+  ],
+  "resources": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "readme",
+      "uri": "file:///readme.md",
+      "description": "The readme."
+    }
+  ],
+  "evidence": [
+    {
+      "ruleId": "MCP03.poison.tool-name-invalid",
+      "kind": "tools",
+      "key": "bad.name",
+      "digest": "sha256:034c3dba36420dd7208bb4c538c7a4c21db9ac40664ae85d924ca133651c8548"
+    }
+  ]
+}

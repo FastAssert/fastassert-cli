@@ -1,0 +1,6 @@
+id: MCP02.roles.gained-visibility
+severity: high
+owasp: MCP02:2025
+ref: https://owasp.org/www-project-mcp-top-10/
+message: "A tool is newly visible to a role below the top role"
+fix: "Check the role should see this tool. Locally, run fastassert lock --update; in CI, accept it with a suppression in the base config"

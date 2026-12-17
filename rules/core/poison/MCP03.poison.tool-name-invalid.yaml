@@ -1,0 +1,6 @@
+id: MCP03.poison.tool-name-invalid
+severity: high
+owasp: MCP03:2025
+ref: https://owasp.org/www-project-mcp-top-10/
+message: "A tool name is outside [A-Za-z0-9_-]{1,128}, so the tool is not in fastassert.lock"
+fix: "Rename the tool to letters, digits, _ and -, at most 128 characters; until then the gate sees only its digest"

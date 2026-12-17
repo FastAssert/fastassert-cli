@@ -1,0 +1,87 @@
+{
+ "stdinVersion": 1,
+ "producer": {
+  "name": "fixture",
+  "version": "0"
+ },
+ "runId": "run-1",
+ "server": {
+  "name": "demo",
+  "version": "1.0.0",
+  "protocolVersion": "2025-06-18"
+ },
+ "pages": {
+  "tools": [
+   {
+    "tools": [
+     {
+      "name": "read_file",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "read_data",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "path": {
+         "type": "string",
+         "pattern": "^/srv/data/.*"
+        }
+       }
+      }
+     },
+     {
+      "name": "read_many",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "files": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     },
+     {
+      "name": "open_entry",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "handle": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "kind"
+         ],
+         "properties": {
+          "kind": {
+           "type": "string",
+           "const": "file"
+          },
+          "path": {
+           "type": "string",
+           "maxLength": 256
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

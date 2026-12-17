@@ -1,0 +1,110 @@
+# npm publish (cli#6, D7). Runs when a human publishes a release that release.yml drafted. It
+# builds the npm packages FROM THE RELEASED ARCHIVES, after checking the tag is on main and
+# verifying every archive's Sigstore bundle (exact signer identity for this tag), its build
+# provenance and the asset contract, so npm ships exactly the signed bytes.
+#
+# Publishing is off until the repo variable NPM_PUBLISH is 'true' (set only after npm trusted
+# publishing is configured for all five packages with this workflow and environment `npm`);
+# until then the tarballs are kept as a workflow artifact. npm >= 11.5.1 exchanges the job's
+# OIDC token itself, so no registry token exists, and setup-node gets no registry-url (it would
+# write a literal ${NODE_AUTH_TOKEN} into .npmrc). A prerelease publishes with --tag next, and a
+# re-run skips versions already on npm.
+name: npm-publish
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  npm:
+    if: github.event.repository.visibility == 'public' && github.repository == 'FastAssert/fastassert-cli'
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing and provenance
+      attestations: read # reading the build attestations (the provenance check)
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # a release event checks out refs/tags/<tag>; never set an unqualified ref
+      - name: the tag is on main (before any repo script runs)
+        run: |
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          [ "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/$TAG^{commit}")" ] || { echo "::error::HEAD is not the commit of tag $TAG"; exit 1; }
+          git merge-base --is-ancestor "refs/tags/$TAG^{commit}" refs/remotes/origin/main
+      - name: the tag is strict semver
+        id: tag
+        run: sh scripts/release/check-tag.sh "$TAG" >> "$GITHUB_OUTPUT"
+      - name: download the released files
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dist \
+            --pattern 'fastassert_*.tar.gz' --pattern 'fastassert_*.tar.gz.sigstore.json' \
+            --pattern 'fastassert_*.tar.gz.sbom.cdx.json' --pattern SHA256SUMS
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.4
+      - name: verify signatures and provenance
+        run: |
+          # The signing run's commit must be this tag's commit: a tag moved after signing fails here.
+          sha="$(git rev-parse HEAD)"
+          for a in dist/fastassert_*.tar.gz; do
+            cosign verify-blob --bundle "$a.sigstore.json" \
+              --certificate-identity "https://github.com/FastAssert/fastassert-cli/.github/workflows/release.yml@refs/tags/$TAG" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+              --certificate-github-workflow-sha "$sha" "$a"
+            gh attestation verify "$a" --repo "$GITHUB_REPOSITORY" --signer-workflow FastAssert/fastassert-cli/.github/workflows/release.yml \
+              --source-ref "refs/tags/$TAG" --source-digest "$sha"
+          done
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: the asset contract
+        run: sh scripts/release/check-dist.sh dist "$TAG" --signed --no-exec # id-token job: never run the binary
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: npm supports trusted publishing (>= 11.5.1)
+        run: |
+          v="$(npm --version)"
+          node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)' "$v" \
+            || { echo "::error::npm $v is older than 11.5.1"; exit 1; }
+      - name: pack
+        run: sh scripts/release/npm-pack.sh dist "$TAG" npm-out
+      - name: publish (platform packages first, then the wrapper)
+        if: vars.NPM_PUBLISH == 'true'
+        env:
+          PRERELEASE: ${{ steps.tag.outputs.prerelease }}
+        run: |
+          ver="${TAG#v}"
+          set -- --provenance --access public
+          [ "$PRERELEASE" = true ] && set -- "$@" --tag next
+          for t in npm-out/fastassert-mcp-cli-*.tgz npm-out/fastassert-"$ver".tgz; do
+            name="$(tar -xzOf "$t" package/package.json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).name))')"
+            if [ "$(npm view "$name@$ver" version 2>/dev/null || true)" = "$ver" ]; then
+              echo "$name@$ver is already on npm; skipping"
+              continue
+            fi
+            npm publish "$t" "$@"
+          done
+      - name: keep the tarballs (publishing is off)
+        if: vars.NPM_PUBLISH != 'true'
+        run: echo "npm publish skipped (NPM_PUBLISH is not true); tarballs kept as the npm-tarballs artifact"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: vars.NPM_PUBLISH != 'true'
+        with:
+          name: npm-tarballs
+          path: npm-out/*.tgz
+          if-no-files-found: error

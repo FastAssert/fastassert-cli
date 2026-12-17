@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "s"
+  },
+  "roles": [
+    "viewer",
+    "admin"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "list_repos",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "admin",
+      "view": "default",
+      "name": "list_repos",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "admin",
+      "view": "repos",
+      "name": "run_shell",
+      "inputSchema": {},
+      "annotations": {}
+    }
+  ],
+  "prompts": [],
+  "resources": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "readme",
+      "uri": "file:///README.md"
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "file",
+      "uriTemplate": "file:///{path}"
+    }
+  ],
+  "evidence": [],
+  "views": [
+    {
+      "role": "viewer",
+      "name": "issues",
+      "from": "default",
+      "via": "enable_toolset"
+    },
+    {
+      "role": "admin",
+      "name": "issues",
+      "from": "default",
+      "via": "enable_toolset"
+    },
+    {
+      "role": "admin",
+      "name": "repos",
+      "from": "default",
+      "via": "enable_toolset"
+    }
+  ]
+}

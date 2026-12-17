@@ -1,0 +1,6 @@
+prompt-changed role="viewer" view="default" key="p1" fields=["description"] line=12
+prompt-removed role="viewer" view="default" key="p2" fields=[] line=18
+prompt-added role="viewer" view="default" key="p3" fields=[] line=24
+resource-removed role="viewer" view="default" key="file:///r1" fields=[] line=26
+resource-added role="viewer" view="default" key="file:///r2" fields=[] line=32
+resource-changed role="viewer" view="default" key="file:///t/{id}" fields=["description"] line=32

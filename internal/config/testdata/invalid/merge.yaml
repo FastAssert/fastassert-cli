@@ -1,0 +1,4 @@
+# want: merge keys
+schemaVersion: 1
+ci:
+  <<: {failOn: high}

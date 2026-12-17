@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "role": "viewer",
+  "view": "default",
+  "runId": "run-1",
+  "producer": {
+    "name": "@fastassert/mcp-test",
+    "version": "0.1.0"
+  },
+  "tools": [],
+  "prompts": [],
+  "resources": [],
+  "evidence": []
+}

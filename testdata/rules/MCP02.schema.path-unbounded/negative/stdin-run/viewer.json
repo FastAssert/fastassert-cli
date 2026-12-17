@@ -1,0 +1,117 @@
+{
+ "stdinVersion": 1,
+ "producer": {
+  "name": "fixture",
+  "version": "0"
+ },
+ "runId": "run-1",
+ "server": {
+  "name": "demo",
+  "version": "1.0.0",
+  "protocolVersion": "2025-06-18"
+ },
+ "pages": {
+  "tools": [
+   {
+    "tools": [
+     {
+      "name": "read_a",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "path": {
+         "type": "string",
+         "pattern": "^/srv/data/(?!.*\\.\\.)[a-z./]+$"
+        }
+       }
+      }
+     },
+     {
+      "name": "read_b",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "path": {
+         "type": "string",
+         "pattern": "^/srv/data/([a-z]+/)*[a-z]+$"
+        }
+       }
+      }
+     },
+     {
+      "name": "read_c",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "path": {
+         "$ref": "#/$defs/S",
+         "pattern": "^/srv/data/[a-z]+$"
+        }
+       },
+       "$defs": {
+        "S": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "select_json",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "jsonPath": {
+         "type": "string",
+         "maxLength": 256
+        }
+       }
+      }
+     },
+     {
+      "name": "select_object",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "handle": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "kind"
+         ],
+         "properties": {
+          "kind": {
+           "type": "string",
+           "const": "object"
+          },
+          "path": {
+           "type": "string",
+           "maxLength": 256
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "name": "rename_object",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "object_path": {
+         "type": "string",
+         "maxLength": 256
+        }
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

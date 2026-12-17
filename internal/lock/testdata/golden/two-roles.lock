@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "demo"
+  },
+  "roles": [
+    "viewer",
+    "admin"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "list_repos",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "admin",
+      "view": "default",
+      "name": "delete_repo",
+      "description": "Deletes.",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "role": "admin",
+      "view": "default",
+      "name": "list_repos",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "summarise",
+      "description": "Summarise."
+    }
+  ],
+  "resources": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "uri": "file:///a"
+    },
+    {
+      "role": "admin",
+      "view": "default",
+      "name": "t",
+      "uriTemplate": "file:///{p}"
+    }
+  ],
+  "evidence": [],
+  "views": []
+}

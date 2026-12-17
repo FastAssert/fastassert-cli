@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "roles": [
+    "viewer",
+    "admin"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "search",
+      "inputSchema": {}
+    },
+    {
+      "role": "viewer",
+      "view": "issues",
+      "name": "issue_read",
+      "inputSchema": {}
+    }
+  ],
+  "prompts": [
+    {
+      "role": "admin",
+      "view": "repos",
+      "name": "p"
+    }
+  ],
+  "resources": [
+    {
+      "role": "admin",
+      "view": "repos",
+      "uri": "u://1"
+    }
+  ],
+  "evidence": [],
+  "views": [
+    {
+      "role": "viewer",
+      "name": "issues",
+      "from": "default",
+      "via": "enable_toolset"
+    },
+    {
+      "role": "admin",
+      "name": "repos",
+      "from": "default",
+      "via": "enable_toolset"
+    }
+  ]
+}

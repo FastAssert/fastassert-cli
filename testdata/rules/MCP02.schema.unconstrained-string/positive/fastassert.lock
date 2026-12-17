@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "server": {
+    "name": "demo",
+    "protocolVersions": [
+      "2025-06-18"
+    ]
+  },
+  "roles": [
+    "viewer"
+  ],
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "delete_item",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "run_bool",
+      "inputSchema": {
+        "properties": {
+          "cmd": true
+        }
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "run_checked",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cmd": {
+            "pattern": "[",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cmd"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "run_command",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "command": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "maximum": 9,
+                "minimum": 0,
+                "type": "integer"
+              }
+            ],
+            "description": "An alias or a raw command number."
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "run_shell",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cmd": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cmd"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "run_typeless",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cmd": {}
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "save_note",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "type": "string"
+          },
+          "profile": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": [],
+  "evidence": [],
+  "views": []
+}

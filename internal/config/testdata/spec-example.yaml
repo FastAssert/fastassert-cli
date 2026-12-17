@@ -1,0 +1,30 @@
+schemaVersion: 1
+server: packages/files-server        # required only when the repo has more than one server; base-read in CI (R4)
+start: "node dist/server.js"         # used by `fastassert dump --cmd`; never run without an explicit dump; base-read in CI
+env: [DATABASE_URL, LOG_LEVEL]        # names only; names matching TOKEN|SECRET|KEY|PASSWORD|CREDENTIAL|AUTH are refused unless --allow-sensitive-env
+roles: [viewer, admin]                # lowest to highest; required when there is more than one role (R14)
+views:                                # v0.1.x (R18): named views per role; removing one is a gate loosening
+  viewer: [repos]
+discovery: views                      # or all-enabled (R15); silences SURFACE.progressive-discovery
+ignoreTools: [debug_echo]             # rule findings INFO; surface changes still fail (R28)
+volatileTools: [list_sessions]        # presence varies by environment: presence INFO, schema and description changes still fail (R28)
+approvers: [priya-dev, sec-lead]      # v0.1.x: enables strict mode (P4); user logins only (R7); read from the base branch
+ci:                                   # base-read gate settings (R4); workflow inputs may only tighten them
+  failOn: high
+  paths: [.]                          # one fastassert.yaml per server path (P5)
+  requireVerified: false
+  build: "npm run build"
+  sarif: auto                         # auto | always | never (G12)
+  roleEnv:                            # roles the dump cross-check can reproduce (R8)
+    viewer: { FASTASSERT_ROLE: viewer }
+suppressions:
+  - rule: MCP02.schema.unconstrained-string
+    location: "viewer/read_file#/inputSchema/properties/path"   # role/tool (role@view/tool for a named view), then a JSON pointer
+    reason: "Validated in middleware; see src/auth.ts"
+    expires: 2027-01-31                                        # at most 180 days ahead
+overrides:                            # v0.1.x (B25): tune a built-in rule for this repo; base-read in CI
+  - rule: MCP02.schema.path-unbounded
+    severity: medium                  # info | low | medium | high | off
+    params:
+      path: { remove: [path] }        # only lists the rule already takes
+    reason: "route paths such as health_check_path, not files"

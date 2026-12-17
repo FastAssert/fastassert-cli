@@ -1,0 +1,7 @@
+tool-changed role="viewer" view="default" key="a" fields=["description"] line=12
+tool-added role="viewer" view="default" key="b" fields=[] line=21
+tool-removed role="viewer" view="default" key="c" fields=[] line=21
+tool-changed role="viewer" view="default" key="e" fields=["x-extra"] line=30
+tool-added role="viewer" view="default" key="g" fields=[] line=49
+tool-changed role="viewer" view="default" key="h" fields=["inputSchema"] line=49
+tool-added role="admin" view="default" key="z" fields=[] line=67

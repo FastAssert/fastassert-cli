@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "fastassert",
+          "version": "0.1.0",
+          "rules": [
+            {
+              "id": "MCP02.schema.path-unbounded",
+              "shortDescription": {
+                "text": "msg MCP02.schema.path-unbounded"
+              },
+              "help": {
+                "text": "fix MCP02.schema.path-unbounded"
+              },
+              "properties": {
+                "owasp": "MCP02:2025"
+              }
+            },
+            {
+              "id": "MCP02.schema.unconstrained-string",
+              "shortDescription": {
+                "text": "msg MCP02.schema.unconstrained-string"
+              },
+              "help": {
+                "text": "fix MCP02.schema.unconstrained-string"
+              },
+              "properties": {
+                "owasp": "MCP02:2025"
+              }
+            },
+            {
+              "id": "MCP02.schema.url-unbounded",
+              "shortDescription": {
+                "text": "msg MCP02.schema.url-unbounded"
+              },
+              "help": {
+                "text": "fix MCP02.schema.url-unbounded"
+              },
+              "properties": {
+                "owasp": "MCP02:2025"
+              }
+            },
+            {
+              "id": "MCP03.poison.hidden-unicode",
+              "shortDescription": {
+                "text": "msg MCP03.poison.hidden-unicode"
+              },
+              "help": {
+                "text": "fix MCP03.poison.hidden-unicode"
+              },
+              "properties": {
+                "owasp": "MCP03:2025"
+              }
+            },
+            {
+              "id": "MCP03.poison.sensitive-path",
+              "shortDescription": {
+                "text": "msg MCP03.poison.sensitive-path"
+              },
+              "help": {
+                "text": "fix MCP03.poison.sensitive-path"
+              },
+              "properties": {
+                "owasp": "MCP03:2025"
+              }
+            },
+            {
+              "id": "SURFACE.progressive-discovery",
+              "shortDescription": {
+                "text": "msg SURFACE.progressive-discovery"
+              },
+              "help": {
+                "text": "fix SURFACE.progressive-discovery"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "MCP02.schema.unconstrained-string",
+          "level": "note",
+          "message": {
+            "text": "msg MCP02.schema.unconstrained-string [exec-name]"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fastassert.lock"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "viewer/t#/inputSchema/properties/q"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "18139393561a1350cffbfa039b493fdf7970b5b4347726a75f9713c635bb768a"
+          },
+          "properties": {
+            "severity": "info",
+            "owasp": "MCP02:2025"
+          }
+        },
+        {
+          "ruleId": "MCP03.poison.hidden-unicode",
+          "level": "error",
+          "message": {
+            "text": "msg MCP03.poison.hidden-unicode"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fastassert.lock"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "viewer/a#/description"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "194dee7eba64c162c9408d74b6c19f50ff928bc739f82983fe3fea436807c1f8"
+          },
+          "properties": {
+            "severity": "critical",
+            "owasp": "MCP03:2025"
+          }
+        },
+        {
+          "ruleId": "MCP02.schema.url-unbounded",
+          "level": "error",
+          "message": {
+            "text": "msg MCP02.schema.url-unbounded"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fastassert.lock"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "viewer/b#/inputSchema/properties/u"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "31aaecc3de1f0d6329e4081bccd9c01f34b01a210f9b7d23b48018631a34b14e"
+          },
+          "properties": {
+            "severity": "high",
+            "owasp": "MCP02:2025"
+          }
+        },
+        {
+          "ruleId": "SURFACE.progressive-discovery",
+          "level": "warning",
+          "message": {
+            "text": "msg SURFACE.progressive-discovery"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fastassert.lock"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "viewer/search_tools"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7029f3b3f3beb17c852e9b757d3ef433b8b24077fe9f0ad4897614e3824c3536"
+          },
+          "properties": {
+            "severity": "medium"
+          }
+        },
+        {
+          "ruleId": "MCP03.poison.sensitive-path",
+          "level": "note",
+          "message": {
+            "text": "msg MCP03.poison.sensitive-path"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fastassert.lock"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "viewer/c#/description"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7dbd192fd7f7ab0bdf83ccfa2d8fa58c120995ed1a53b2289ae143630d6d2c03"
+          },
+          "properties": {
+            "severity": "low",
+            "owasp": "MCP03:2025"
+          }
+        },
+        {
+          "ruleId": "MCP02.schema.path-unbounded",
+          "level": "note",
+          "message": {
+            "text": "msg MCP02.schema.path-unbounded"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fastassert.lock"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "viewer/read#/inputSchema/properties/path"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e091cc801cad281e82def49c310083aca7d7166e66049a0d4dde165f0659a1ce"
+          },
+          "suppressions": [
+            {
+              "kind": "external"
+            }
+          ],
+          "properties": {
+            "severity": "high",
+            "owasp": "MCP02:2025"
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "exitCode": 1
+        }
+      ],
+      "properties": {
+        "rulesRan": true
+      }
+    }
+  ]
+}

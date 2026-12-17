@@ -1,0 +1,17 @@
+id: MCP02.schema.unconstrained-string
+severity: high
+owasp: MCP02:2025
+ref: https://owasp.org/www-project-mcp-top-10/
+message: "A string parameter has no enum, pattern, length limit or format"
+fix: "Add an enum, a pattern Go's RE2 accepts (for an ID, its exact format; repeat counts of 1000 or less, no lookaround) or maxLength, or stop accepting free text there"
+fixes:
+  repeat-limit: "The pattern cannot be checked: keep repeat counts at 1000 or less and avoid lookaround, or put the bound in maxLength"
+  pattern-unanalysable: "The pattern cannot be checked: keep repeat counts at 1000 or less and avoid lookaround, or put the bound in maxLength"
+  check-budget: "Too many distinct patterns to check in one run; this one was not checked, so the parameter counts as unconstrained"
+  destructive-hint: "This tool is marked destructive and this value shapes what it does: constrain it with an enum, pattern or maxLength, or suppress it if the server only stores it"
+  note-field: "Free text on a destructive tool; usually safe to leave, add maxLength if the server stores it"
+params:
+  exec: [cmd, command, exec, shell, script, eval, sql, image, entrypoint]
+  note: [message, comment, note, title, description, label, element, reason, summary]
+  # image is exec-like only when a token of the parameter, a parent property or the tool name is one of these (cli#21)
+  imageContext: [container, containerd, docker, podman, nerdctl, oci, pod, kube, kubectl, kubernetes, helm, compose]

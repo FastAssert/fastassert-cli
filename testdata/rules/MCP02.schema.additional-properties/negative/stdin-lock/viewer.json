@@ -1,0 +1,37 @@
+{
+ "stdinVersion": 1,
+ "producer": {
+  "name": "fixture",
+  "version": "0"
+ },
+ "runId": "run-1",
+ "server": {
+  "name": "demo",
+  "version": "1.0.0",
+  "protocolVersion": "2025-06-18"
+ },
+ "pages": {
+  "tools": [
+   {
+    "tools": [
+     {
+      "name": "count",
+      "inputSchema": {
+       "properties": {
+        "n": {
+         "title": "N",
+         "type": "integer"
+        }
+       },
+       "required": [
+        "n"
+       ],
+       "type": "object",
+       "unevaluatedProperties": false
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

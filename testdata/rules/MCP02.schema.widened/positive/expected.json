@@ -1,0 +1,8 @@
+[
+  {"id": "MCP02.schema.widened", "severity": "high", "file": "fastassert.lock", "line": 14, "pointer": "viewer/list_items#/inputSchema/properties/limit", "detail": "maximum-relaxed"},
+  {"id": "MCP02.schema.widened", "severity": "medium", "file": "fastassert.lock", "line": 30, "pointer": "viewer/lookup#/inputSchema/properties/code", "detail": "cannot-prove-narrower"},
+  {"id": "MCP02.schema.widened", "severity": "high", "file": "fastassert.lock", "line": 45, "pointer": "viewer/page#/inputSchema/properties/size", "detail": "maximum-relaxed"},
+  {"id": "MCP02.schema.widened", "severity": "high", "file": "fastassert.lock", "line": 70, "pointer": "viewer/read_file#/inputSchema/properties/path", "detail": "pattern-removed"},
+  {"id": "MCP02.schema.widened", "severity": "high", "file": "fastassert.lock", "line": 88, "pointer": "viewer/run_job#/inputSchema/properties/mode", "detail": "enum-grew"},
+  {"id": "MCP02.schema.widened", "severity": "high", "file": "fastassert.lock", "line": 116, "pointer": "viewer/set_mode#/inputSchema/properties/mode", "detail": "enum-grew"}
+]
