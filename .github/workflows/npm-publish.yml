@@ -97,7 +97,7 @@ jobs:
               echo "$name@$ver is already on npm; skipping"
               continue
             fi
-            npm publish "$t" "$@"
+            npm publish "./$t" "$@" # ./ so npm reads a file, not dir/file as a GitHub repo
           done
       - name: keep the tarballs (publishing is off)
         if: vars.NPM_PUBLISH != 'true'
