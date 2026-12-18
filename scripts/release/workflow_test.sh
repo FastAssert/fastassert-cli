@@ -9,7 +9,8 @@
 #     every job, `id-token: write` only in the jobs that sign or publish, and those jobs declare an
 #     environment
 #   - npm-publish.yml runs only on `release: types: [published]`, publishes only behind
-#     vars.NPM_PUBLISH == 'true', and publishes a prerelease with --tag next
+#     vars.NPM_PUBLISH == 'true', publishes a prerelease with --tag next, and names each tarball
+#     as "./<path>" (npm reads a bare dir/file as a GitHub repo)
 #   - event values (github.ref_name, github.event.release.tag_name) appear only as a TAG env value
 #   - every job that runs gh attestation verify grants attestations: read (or write) (cli#132)
 #   - repo-wide (cli#113): no shell script that sets pipefail pipes into a quiet grep
@@ -154,6 +155,21 @@ test_npm_trigger_and_gate() {
   grep -q "if: vars.NPM_PUBLISH == 'true'" "$NPM" || fail "the publish step is not gated on vars.NPM_PUBLISH == 'true'"
   grep -q -- "--tag next" "$NPM" || fail "a prerelease must publish with --tag next"
   ! grep -nE '^[^#]*registry-url' "$NPM" || fail "registry-url makes npm send a literal \${NODE_AUTH_TOKEN}; npm does OIDC itself"
+}
+# npm reads a bare `dir/file.tgz` as GitHub shorthand (`user/repo`) and tries to git clone it, which
+# failed the first real publish (v0.1.0); a tarball path must start with ./ to be read as a file.
+test_npm_publish_names_a_local_file() {
+  need "$NPM"
+  local lines bad
+  # Every npm publish command, wherever it sits on a line (after `- run:`, `if !`, `;`, `||`, an env
+  # prefix); comment lines and the echo of the skipped step are not commands.
+  lines="$(grep -nE '(^|[^[:alnum:]_-])npm[[:space:]]+publish([[:space:]]|$)' "$NPM" | grep -vE '^[0-9]+:[[:space:]]*#' | grep -vE 'echo "[^"]*npm publish')"
+  [ -n "$lines" ] || fail "npm-publish.yml has no npm publish command"
+  # Each occurrence on its own: the word after npm publish must be "./<path>".
+  bad="$(printf '%s\n' "$lines" | while IFS= read -r l; do
+    printf '%s\n' "$l" | grep -oE 'npm[[:space:]]+publish([[:space:]]+[^[:space:]]*)?' | grep -vxE 'npm publish "\./[^"]*"' | sed "s|^|${l%%:*}: |"
+  done)"
+  [ -z "$bad" ] || fail "npm publish must name its tarball as \"./<path>\", or npm takes dir/file for a GitHub repo" "$bad"
 }
 test_event_values_only_via_env() {
   local f
