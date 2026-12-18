@@ -41,7 +41,7 @@ ci:
     admin: {APP_ROLE: admin}
 ```
 
-`fastassert.yaml` is optional. Keys include `schemaVersion`, `roles`, `env`, `ignoreTools`, `volatileTools`, `views`, `suppressions`, `overrides` and `ci`. `overrides` tunes a built-in rule for one repo (a severity cap or `off`, or words added to or removed from its lists, with a reason); in CI it is read from the base branch.
+`fastassert.yaml` is optional. Keys include `schemaVersion`, `roles`, `env`, `ignoreTools`, `volatileTools`, `views`, `approvers`, `suppressions`, `overrides` and `ci`. In v0.1 a non-empty `approvers` list in the base config makes every config loosening fail the gate; approvals arrive with the GitHub Action (v0.1.x). `overrides` tunes a built-in rule for one repo (a severity cap or `off`, or words added to or removed from its lists, with a reason); in CI it is read from the base branch.
 
 ## When the surface changes
 
@@ -96,13 +96,9 @@ For the gate to bind (a solo personal repo cannot get the CODEOWNERS part):
 - Add CODEOWNERS for `.github/workflows/**`, `fastassert.yaml` and `fastassert.lock`, with "Require review from Code Owners".
 - Turn on "Require branches to be up to date" (a merge queue also needs a `merge_group` trigger).
 
-## Exit codes
+## Exit codes and the full guide
 
-- `0`: no finding at or above `ci.failOn`, and the surface matches the lockfile.
-- `1`: findings at or above `ci.failOn`, or the surface changed.
-- `2`: usage or config error. This includes `dump` on an unsupported OS.
-- `3`: internal error, or the server would not start.
-- `4`: refused for safety.
+`0` passes. Each command's `--help` lists its exit codes. The full guide is at https://mcp.fastassert.ai/docs.
 
 ## Documents
 

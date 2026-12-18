@@ -57,6 +57,7 @@ pins:
 # README claims must match the code: commands, flags, links, banned words, length.
 check-readme:
 	@sh scripts/check-readme.sh
+	@CHECK_README_FULL=0 README=npm/fastassert/README.md sh scripts/check-readme.sh
 	@sh scripts/check-readme-test.sh
 
 # The precision-sample harness and numbers (cli#21): standard-library Python, no network, no Docker.
