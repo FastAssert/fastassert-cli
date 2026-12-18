@@ -7,7 +7,8 @@
 #
 #   @fastassert/mcp-cli-<goos>-<cpu>     one per archive: bin/fastassert (0755) from that archive,
 #                                        os/cpu set so npm installs only the matching one, no bin
-#                                        field, no scripts, preferUnplugged (Yarn PnP)
+#                                        field, no scripts, preferUnplugged (Yarn PnP), a README
+#                                        saying it is installed by fastassert, the homepage
 #   fastassert                           npm/fastassert (the launcher), with the version and exact
 #                                        optionalDependencies on the four platform packages
 #
@@ -22,6 +23,7 @@ sh "$(dirname "$0")/check-tag.sh" "$TAG" >/dev/null || die "tag '$TAG' is not a 
 VERSION="${TAG#v}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 REPO_URL="git+https://github.com/FastAssert/fastassert-cli.git"
+HOMEPAGE="https://mcp.fastassert.ai"
 # The wrapper's source; NPM_PACK_WRAPPER is for the tests only.
 WRAPPER="${NPM_PACK_WRAPPER:-$ROOT/npm/fastassert}"
 PLATFORMS="linux_amd64 linux_arm64 darwin_amd64 darwin_arm64"
@@ -48,13 +50,24 @@ for p in $PLATFORMS; do
   tar -xzf "$DIST/fastassert_${TAG}_${p}.tar.gz" -C "$dir/bin" fastassert || die "cannot extract fastassert for $p"
   chmod 0755 "$dir/bin/fastassert"
   cp "$ROOT/LICENSE" "$dir/LICENSE"
-  NAME="@fastassert/mcp-cli-${goos}-${cpu}" GOOS_="$goos" CPU="$cpu" VERSION="$VERSION" REPO_URL="$REPO_URL" \
+  # Registries and scanners flag a package with no README; this one says what the package is for.
+  printf '%s\n' \
+    "# @fastassert/mcp-cli-${goos}-${cpu}" \
+    "" \
+    "The \`fastassert\` binary for ${goos}/${cpu}. npm installs it automatically, on matching machines only," \
+    "as an optional dependency of the \`fastassert\` package: install [\`fastassert\`](https://www.npmjs.com/package/fastassert) instead." \
+    "" \
+    "FastAssert is the contract lockfile and CI gate for what your MCP server exposes to each agent role:" \
+    "$HOMEPAGE. Source, signed releases and how to verify them: https://github.com/FastAssert/fastassert-cli." \
+    > "$dir/README.md"
+  NAME="@fastassert/mcp-cli-${goos}-${cpu}" GOOS_="$goos" CPU="$cpu" VERSION="$VERSION" REPO_URL="$REPO_URL" HOMEPAGE="$HOMEPAGE" \
     node -e '
       const e = process.env;
       const pkg = {
         name: e.NAME, version: e.VERSION,
         description: `fastassert binary for ${e.GOOS_}/${e.CPU} (installed by the fastassert package)`,
         license: "Apache-2.0",
+        homepage: e.HOMEPAGE,
         repository: { type: "git", url: e.REPO_URL },
         os: [e.GOOS_], cpu: [e.CPU],
         files: ["bin/"],
