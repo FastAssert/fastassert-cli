@@ -87,6 +87,35 @@ test_repository_url_in_all() {
     [ "$(pkgjson "$t" 'p.repository.url')" = "git+https://github.com/FastAssert/fastassert-cli.git" ] || fail "$t repository"
   done
 }
+# Registries and scanners (npmjs.com, Socket) show a package without a homepage or README as
+# unmaintained; every package names the site, and each platform package says what it is for.
+test_homepage_in_all() {
+  packed
+  local t
+  for t in "$TEST_ROOT"/out/*.tgz; do
+    [ "$(pkgjson "$t" 'p.homepage')" = "https://mcp.fastassert.ai" ] || fail "$t homepage: $(pkgjson "$t" 'p.homepage')"
+  done
+}
+test_platform_readme_says_what_it_is() {
+  packed
+  local p goos cpu t r
+  for p in $PLATFORMS; do
+    goos="${p%_*}"; cpu="${p#*_}"; [ "$cpu" = amd64 ] && cpu=x64
+    t="$TEST_ROOT/out/fastassert-mcp-cli-$goos-$cpu-9.9.9.tgz"
+    r="$(tar -xzOf "$t" package/README.md 2>/dev/null)" || fail "$t has no README.md" "$(tar -tzf "$t")"
+    [ "$(printf '%s\n' "$r" | head -n 1)" = "# @fastassert/mcp-cli-$goos-$cpu" ] || fail "$t README heading" "$r"
+    [[ "$r" == *"for $goos/$cpu"* ]] || fail "$t README does not name $goos/$cpu" "$r"
+    # shellcheck disable=SC2016 # backticks are Markdown, matched literally
+    [[ "$r" == *'install [`fastassert`](https://www.npmjs.com/package/fastassert) instead'* ]] || fail "$t README does not point at fastassert" "$r"
+    [[ $'\n'"$r"$'\n' == *$'\n'"FastAssert is the contract lockfile and CI gate for what your MCP server exposes to each agent role:"$'\n'* ]] \
+      || fail "$t README lacks the product line" "$r"
+    [[ "$r" == *"https://mcp.fastassert.ai."* ]] || fail "$t README lacks the homepage" "$r"
+    [[ "$r" == *"https://github.com/FastAssert/fastassert-cli."* ]] || fail "$t README lacks the source link" "$r"
+    # The same words check-readme.sh refuses in the README: this README is public on npmjs.com too.
+    local lc; lc="$(printf '%s' "$r" | tr '[:upper:]' '[:lower:]')"
+    [[ ! "$lc" =~ scanner|policy\ compiler|enforceable\ allow-?list|allow\ list ]] || fail "$t README makes a claim check-readme refuses" "$r"
+  done
+}
 test_missing_platform_fails() {
   fixture; rm "$TEST_ROOT/dist/fastassert_${TAG}_linux_arm64.tar.gz"
   run sh "$SCRIPT" "$TEST_ROOT/dist" "$TAG" "$TEST_ROOT/out"; fails_with "linux_arm64"
