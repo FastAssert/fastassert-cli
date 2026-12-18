@@ -78,7 +78,7 @@ jobs:
     steps:
       - run: test "$SURFACE" = success
         env: {SURFACE: "${{ needs.surface.result }}"}
-      - run: cd "$RUNNER_TEMP" && npm i --ignore-scripts --no-save fastassert@0.1.1
+      - run: cd "$RUNNER_TEMP" && npm i --ignore-scripts --no-save fastassert@0.1.2
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {fetch-depth: 2, persist-credentials: false}
       - run: rm -rf .fastassert # a PR could commit it as a symlink

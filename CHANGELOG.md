@@ -2,6 +2,14 @@
 
 Each release's notes are its `## <tag>` section here; the release workflow refuses a tag without one (`scripts/release/notes.sh`). Every rule change that can turn a previously green gate red, and every change to lockfile bytes, is listed, so a red run after an upgrade can be traced to the upgrade.
 
+## v0.1.2
+
+The npm platform packages (`@fastassert/mcp-cli-<os>-<cpu>`) now carry a short README, saying they are installed by `fastassert` and should not be installed directly, and the project homepage. Built from the same Go source and rules as v0.1.1; only the version string differs. What the release contains: see the [v0.1.0 notes](https://github.com/FastAssert/fastassert-cli/releases/tag/v0.1.0).
+
+**Can turn a green gate red:** nothing.
+
+**Verify the download:** see [Verify a release](https://github.com/FastAssert/fastassert-cli/blob/v0.1.2/docs/guides/verify-a-release.md).
+
 ## v0.1.1
 
 The first version on npm. v0.1.0 is on GitHub only: its npm upload stopped before anything was published, because `npm publish npm-out/<file>.tgz` names the tarball as `dir/file`, which npm reads as a GitHub repository. The publish step now passes `./npm-out/<file>.tgz`. Built from the same Go source and rules as v0.1.0; only the version string differs. What the release contains: see the [v0.1.0 notes](https://github.com/FastAssert/fastassert-cli/releases/tag/v0.1.0).
