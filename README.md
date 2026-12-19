@@ -1,4 +1,5 @@
 # fastassert-cli
+[![CI](https://github.com/FastAssert/fastassert-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/FastAssert/fastassert-cli/actions/workflows/ci.yml) [![Nightly rebuild](https://github.com/FastAssert/fastassert-cli/actions/workflows/nightly.yml/badge.svg)](https://github.com/FastAssert/fastassert-cli/actions/workflows/nightly.yml) [![fastassert on npm](https://img.shields.io/npm/v/fastassert?label=fastassert&color=60489D)](https://www.npmjs.com/package/fastassert) [![Docs](https://img.shields.io/badge/docs-mcp.fastassert.ai-252050)](https://mcp.fastassert.ai/docs) [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-252050)](LICENSE)
 
 FastAssert is the contract lockfile and CI gate for what your MCP server exposes to each agent role.
 
@@ -106,10 +107,6 @@ For the gate to bind (a solo personal repo cannot get the CODEOWNERS part):
 
 ## Development
 
-Go (version in `go.mod`) and `golangci-lint` v2.12.2. One command runs every check CI runs:
-
-```
-make check
-```
+Go (version in `go.mod`) and `golangci-lint` v2.12.2. Run `make check` for every check CI runs.
 
 That is gofmt, `go vet`, `go mod verify`, golangci-lint, the race-enabled tests, govulncheck, actionlint, shellcheck, the installer tests, a check that every workflow `uses:` is pinned to a commit SHA, and a check that this README matches the code.
