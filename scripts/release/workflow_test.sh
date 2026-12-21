@@ -14,6 +14,11 @@
 #   - event values (github.ref_name, github.event.release.tag_name) appear only as a TAG env value
 #   - every job that runs gh attestation verify grants attestations: read (or write) (cli#132)
 #   - repo-wide (cli#113): no shell script that sets pipefail pipes into a quiet grep
+#   - codeql.yml (cli#10): CodeQL analyses the Go code on pull requests and pushes to main and
+#     weekly; one job, guarded to this repository, permissions exactly contents: read and
+#     security-events: write, the exact step list (checkout without credentials, setup-go, init and
+#     analyze pinned to one SHA, `go build ./...`), no secrets or continue-on-error; SECURITY.md
+#     links the private reporting form (Scorecard Security-Policy)
 #   - nightly.yml (cli#107): schedule + dispatch only, no write permission, canonical-repo guard,
 #     checkouts of refs/tags/<tag> without credentials, GH_TOKEN on steps only and never in the
 #     job that runs release binaries, rebuild on another image, the exact signer identity, smoke
@@ -29,6 +34,7 @@ REL="$WF/release.yml"
 NPM="$WF/npm-publish.yml"
 NIGHTLY="$WF/nightly.yml"
 SC="$WF/scorecard.yml"
+CQ="$WF/codeql.yml"
 GUARD="if: github.event.repository.visibility == 'public' && github.repository == 'FastAssert/fastassert-cli'"
 
 fail() { printf '    %s\n' "$@"; exit 1; }
@@ -119,6 +125,41 @@ test_scorecard_id_token_is_confined() {
   ! grep -nE '^(env|defaults):' "$SC" || fail "scorecard.yml: no workflow-level env or defaults"
   [ "$(block "$SC" permissions | sed 's/[[:space:]]*#.*//' | grep -v '^[[:space:]]*$')" = "$(printf 'permissions:\n  contents: read')" ] \
     || fail "scorecard.yml: workflow permissions must be exactly contents: read" "$(block "$SC" permissions)"
+}
+# cli#10: Scorecard's SAST check counts merged commits whose pull request ran CodeQL, so the
+# analysis must run on pull requests, see the Go code the CLI builds, and hold no more than it needs
+# to upload results.
+test_codeql_analyses_go_on_every_pull_request() {
+  need "$CQ"
+  local on init analyze
+  on="$(block "$CQ" on | sed 's/[[:space:]]*#.*//' | grep -v '^[[:space:]]*$')"
+  [ "$on" = "$(printf 'on:\n  pull_request:\n    branches: [main]\n  push:\n    branches: [main]\n  schedule:\n    - cron: "41 5 * * 2"')" ] \
+    || fail "codeql.yml: on: must be exactly pull_request and push to main, and the weekly schedule" "$on"
+  [ "$(jobs "$CQ" | cut -f1 | sort -u | tr '\n' ' ')" = "analyze " ] || fail "codeql.yml: exactly one job, analyze"
+  [ "$(jobs "$CQ" | cut -f2 | awk '$0 == "    permissions:" { on = 1; next } on && /^    [^ ]/ { on = 0 } on' | sed 's/[[:space:]]*$//')" \
+    = "$(printf '      contents: read\n      security-events: write')" ] \
+    || fail "codeql.yml: the job's permissions must be exactly contents: read, security-events: write"
+  jobs "$CQ" | cut -f2 | grep -xF "    if: github.repository == 'FastAssert/fastassert-cli'" >/dev/null \
+    || fail "codeql.yml: the job runs only in the canonical repository"
+  ! grep -nE '^[^#]*(id-token|secrets\.|pull_request_target|continue-on-error)' "$CQ" \
+    || fail "codeql.yml: no id-token, secrets, pull_request_target or continue-on-error"
+  [ "$(jobs "$CQ" | cut -f2 | grep -E '^      - |^        run:' | sed -E 's/@[0-9a-f]{40}$/@<sha>/; s/[[:space:]]*$//')" \
+    = "$(printf '%s\n' '      - uses: actions/checkout@<sha>' '      - uses: actions/setup-go@<sha>' \
+      '      - uses: github/codeql-action/init@<sha>' '      - name: build' '        run: go build ./...' \
+      '      - uses: github/codeql-action/analyze@<sha>')" ] \
+    || fail "codeql.yml: steps must be exactly checkout, setup-go, codeql init, go build ./..., codeql analyze, each action pinned by SHA"
+  init="$(grep -oE 'uses: github/codeql-action/init@[0-9a-f]{40}' "$CQ" | sed 's/.*@//')"
+  analyze="$(grep -oE 'uses: github/codeql-action/analyze@[0-9a-f]{40}' "$CQ" | sed 's/.*@//')"
+  [ -n "$init" ] && [ "$init" = "$analyze" ] || fail "codeql.yml: init and analyze must be pinned to the same SHA" "init=$init analyze=$analyze"
+  grep -xF '          languages: go' "$CQ" >/dev/null || fail "codeql.yml: languages: go"
+  grep -xF '          build-mode: manual' "$CQ" >/dev/null || fail "codeql.yml: build-mode: manual"
+  grep -xF '          persist-credentials: false' "$CQ" >/dev/null || fail "codeql.yml: checkout without credentials"
+}
+# cli#10: Scorecard's Security-Policy check wants linked content; the link is the private form.
+test_security_policy_links_private_reporting() {
+  need "$ROOT/SECURITY.md"
+  grep -qF '<https://github.com/FastAssert/fastassert-cli/security/advisories/new>' "$ROOT/SECURITY.md" \
+    || fail "SECURITY.md must link https://github.com/FastAssert/fastassert-cli/security/advisories/new"
 }
 # A tag moved between build and publish must not get the old commit's bytes signed onto it.
 test_publish_rechecks_the_tag_commit() {
