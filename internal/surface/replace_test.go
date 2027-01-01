@@ -373,7 +373,7 @@ func TestReplaceDirFailureLeavesGuardMarker(t *testing.T) {
 		t.Fatal("want the injected error")
 	}
 	id, err := ReadRunMarker(dir)
-	if err != nil || id != guardRunID {
+	if err != nil || id != GuardRunID {
 		t.Fatalf("marker = %q, %v; want the guard", id, err)
 	}
 	fs, err := ReadDir(dir)
@@ -387,7 +387,7 @@ func TestReplaceDirFailureLeavesGuardMarker(t *testing.T) {
 	if id == set.RunID { // acceptRun refuses when the marker differs from the set's run ID
 		t.Fatal("guard equals a file's run ID: lock --update would accept the partial set")
 	}
-	if ValidID(guardRunID) == false || len(guardRunID) == len("dump-")+16 {
+	if ValidID(GuardRunID) == false || len(GuardRunID) == len("dump-")+16 {
 		t.Fatal("guard must be a valid ID that cannot be a dump run ID")
 	}
 }

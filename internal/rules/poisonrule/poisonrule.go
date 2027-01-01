@@ -2,6 +2,7 @@ package poisonrule
 
 import (
 	"fmt"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -258,10 +259,22 @@ func (ec *entryCheck) text(s string) {
 	if sensitivePath(s, ec.paths) {
 		ec.emit(SensitivePath, ec.file.rs[SensitivePath].Severity, "")
 	}
+	if ec.svgIcon(s) {
+		return
+	}
 	if d, ok := encodedRun(s); ok {
 		ec.emit(EncodedRun, ec.file.rs[EncodedRun].Severity, d)
 	}
 }
+
+// svgIcon reports that s is one of the entry's own icons (icons/<n>/src) as a base64 SVG data URI
+// and nothing else. SVG is text, so its base64 always decodes to text (cli#21); the SVG itself is
+// not read (SCHEMA.md).
+func (ec *entryCheck) svgIcon(s string) bool {
+	return len(ec.path) == 3 && ec.path[0] == "icons" && ec.path[2] == "src" && svgDataURI.MatchString(s)
+}
+
+var svgDataURI = regexp.MustCompile(`^data:image/svg\+xml;base64,[A-Za-z0-9+/]*={0,2}$`)
 
 // emit records a finding at the current pointer within the entry cap and the file allowance.
 // The pointer string is built only for a finding that is kept.

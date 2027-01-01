@@ -154,6 +154,37 @@ func TestAuditSuppressionAndIgnore(t *testing.T) {
 	})
 }
 
+// An expired suppression no longer applies, and stderr says so; stdout and the exit code are
+// those of a config without it (cli#21).
+func TestAuditExpiredSuppressionNote(t *testing.T) {
+	orig := now
+	t.Cleanup(func() { now = orig })
+	now = func() time.Time { return time.Date(2026, 11, 21, 0, 0, 0, 0, time.UTC) }
+	const base = "schemaVersion: 1\nci:\n  failOn: medium\n"
+	audit := func(cfg string, args ...string) (int, string, string) {
+		dir := t.TempDir()
+		writeConfig(t, dir, cfg)
+		seedLock(t, dir, metaTools())
+		newRun(t, dir, metaTools())
+		return auditIn(t, dir, noEnv, args...)
+	}
+	supp := func(loc, expires string) string {
+		return "  - rule: SURFACE.progressive-discovery\n    location: " + loc + "\n    reason: r\n    expires: " + expires + "\n"
+	}
+	wantCode, wantOut, _ := audit(base)
+	code, out, errb := audit(base + "suppressions:\n" + supp("viewer/search_tools", "2026-11-20") + supp("viewer/other", "2026-11-21"))
+	if code != 1 || code != wantCode || out != wantOut {
+		t.Errorf("exit %d stdout %q, want %d %q", code, out, wantCode, wantOut)
+	}
+	const note = `note: the suppression of SURFACE.progressive-discovery at "viewer/search_tools" expired on 2026-11-20 and no longer applies` + "\n"
+	if strings.Count(errb, note) != 1 {
+		t.Errorf("stderr %q, want one %q", errb, note)
+	}
+	if strings.Contains(errb, "viewer/other") {
+		t.Errorf("a live suppression is noted: %q", errb)
+	}
+}
+
 func TestAuditRoleScope(t *testing.T) {
 	dir := t.TempDir()
 	writeConfig(t, dir, twoRoles)

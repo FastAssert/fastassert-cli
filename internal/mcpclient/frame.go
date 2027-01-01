@@ -10,6 +10,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
+	"slices"
 	"unicode/utf8"
 
 	"github.com/FastAssert/fastassert-cli/internal/canon"
@@ -134,6 +136,9 @@ func (f *frameReader) line() ([]byte, error) {
 	}
 }
 
+// logHint ends the errors a server that logs to stdout causes, as plain text or as JSON (cli#21).
+const logHint = "(logs belong on stderr, not stdout)"
+
 var envelopeKeys = map[string]bool{"jsonrpc": true, "id": true, "method": true, "params": true, "result": true, "error": true}
 
 // decode parses one line strictly: canon's parser (duplicate keys, invalid UTF-8, depth, value
@@ -144,15 +149,16 @@ func decode(line []byte) (*message, error) {
 		if errors.Is(err, canon.ErrTooManyValues) {
 			return nil, capErr("server message has too many JSON values")
 		}
-		return nil, protoErr("server sent invalid JSON: %v", err)
+		// The line is not echoed: a cut could split a token past the caller's redaction.
+		return nil, protoErr("server sent invalid JSON: %v %s", err, logHint)
 	}
 	obj, ok := v.(map[string]any)
 	if !ok {
-		return nil, protoErr("server message is not a JSON object (batches are not accepted)")
+		return nil, protoErr("server message is not a JSON object (batches are not accepted) %s", logHint)
 	}
-	for k := range obj {
+	for _, k := range slices.Sorted(maps.Keys(obj)) { // sorted, so the error is the same every time
 		if !envelopeKeys[k] {
-			return nil, protoErr("server message has an unexpected key %s", cutQuote(k))
+			return nil, protoErr("server message has an unexpected key %s %s", cutQuote(k), logHint)
 		}
 	}
 	var m message

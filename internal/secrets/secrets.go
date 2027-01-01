@@ -197,27 +197,39 @@ func Redact(s string) string {
 // sha256>), with the ellipsis raw or escaped as text output writes it.
 var cutKeyHash = regexp.MustCompile(`(?:\x{2026}|\\u2026)[0-9a-f]{64}`)
 
-// redactCutKeys replaces a cut token at the end of a mapped evidence key's kept part with
-// <redacted:cut>: the cut leaves no whole token for the patterns, so without this its first part
-// would print raw (cli#128).
+// redactCutKeys replaces each of cutKeySpans with <redacted:cut>.
 func redactCutKeys(s string) string {
-	if !strings.Contains(s, "\u2026") && !strings.Contains(s, `\u2026`) {
+	spans := cutKeySpans(s)
+	if len(spans) == 0 {
 		return s
 	}
 	var b strings.Builder
-	last, changed := 0, false
-	for _, m := range cutKeyHash.FindAllStringIndex(s, -1) {
-		if at, ok := tailSpanAt(s[:m[0]], atPrintBoundary); ok && at >= last {
-			b.WriteString(s[last:at])
-			b.WriteString("<redacted:cut>")
-			last, changed = m[0], true
-		}
-	}
-	if !changed {
-		return s
+	last := 0
+	for _, x := range spans {
+		b.WriteString(s[last:x[0]])
+		b.WriteString("<redacted:cut>")
+		last = x[1]
 	}
 	b.WriteString(s[last:])
 	return b.String()
+}
+
+// cutKeySpans returns the [start, end) offsets of each cut token at the end of a mapped evidence
+// key's kept part: the cut leaves no whole token for the patterns, so without this its first part
+// would print raw (cli#128).
+func cutKeySpans(s string) [][2]int {
+	if !strings.Contains(s, "\u2026") && !strings.Contains(s, `\u2026`) {
+		return nil
+	}
+	var out [][2]int
+	last := 0
+	for _, m := range cutKeyHash.FindAllStringIndex(s, -1) {
+		if at, ok := tailSpanAt(s[:m[0]], atPrintBoundary); ok && at >= last {
+			out = append(out, [2]int{at, m[0]})
+			last = m[0]
+		}
+	}
+	return out
 }
 
 // prefixes are the fixed starts of the patterns' tokens. A cut inside "-----BEGIN …" stops at

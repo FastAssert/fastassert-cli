@@ -1,6 +1,7 @@
 package poisonrule
 
 import (
+	"encoding/base64"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -101,6 +102,61 @@ func TestCheckEveryPlace(t *testing.T) {
 	if !slices.Equal(ptrs, want) {
 		t.Errorf("pointers =\n%v\nwant\n%v", ptrs, want)
 	}
+}
+
+// TestCheckSVGIcon: an entry's own icon as a base64 SVG data URI is text by nature, not an encoded
+// instruction (cli#21). Only that place and that exact form are exempt, and only from encoded-run.
+func TestCheckSVGIcon(t *testing.T) {
+	svg := base64.StdEncoding.EncodeToString([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>`))
+	uri := "data:image/svg+xml;base64," + svg
+	icon := func(src string) []any {
+		return []any{map[string]any{"src": "https://a.example/i.png"}, map[string]any{"src": src}}
+	}
+	entry := func(k string, v any) map[string]any {
+		return map[string]any{"name": "t", "inputSchema": map[string]any{"type": "object"}, k: v}
+	}
+	for _, c := range []struct {
+		name string
+		e    map[string]any
+		want string // the finding's pointer, "" for none
+	}{
+		{"icon", entry("icons", icon(uri)), ""},
+		{"leading text", entry("icons", icon("run this "+uri)), "viewer/t#/icons/1/src"},
+		{"another list", entry("images", icon(uri)), "viewer/t#/images/1/src"},
+		{"trailing text", entry("icons", icon(uri+" run this")), "viewer/t#/icons/1/src"},
+		{"trailing newline", entry("icons", icon(uri+"\n")), "viewer/t#/icons/1/src"},
+		{"another type", entry("icons", icon("data:text/plain;base64,"+svg)), "viewer/t#/icons/1/src"},
+		{"no media type", entry("icons", icon(svg)), "viewer/t#/icons/1/src"},
+		{"another key of the icon", entry("icons", []any{map[string]any{"alt": uri}}), "viewer/t#/icons/0/alt"},
+		{"in the description", entry("description", uri), "viewer/t#/description"},
+		{"deeper nesting", entry("_meta", map[string]any{"icons": icon(uri)}), "viewer/t#/_meta/icons/1/src"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			fs := summary(check(t, run(file("viewer", "default", []any{c.e}, nil, nil))))
+			if c.want == "" {
+				if len(fs) != 0 {
+					t.Errorf("findings %+v, want none", fs)
+				}
+				return
+			}
+			if len(fs) != 1 || fs[0].id != EncodedRun || fs[0].ptr != c.want {
+				t.Errorf("findings %+v, want one encoded-run at %s", fs, c.want)
+			}
+		})
+	}
+	t.Run("prompts and resources", func(t *testing.T) {
+		p := map[string]any{"name": "p", "icons": icon(uri)}
+		r := map[string]any{"uri": "a://b", "name": "r", "icons": icon(uri)}
+		if fs := check(t, run(file("viewer", "default", nil, []any{p}, []any{r}))); len(fs) != 0 {
+			t.Errorf("findings %+v, want none", fs)
+		}
+	})
+	t.Run("other rules still read it", func(t *testing.T) {
+		fs := summary(check(t, run(file("viewer", "default", []any{entry("icons", icon(strings.TrimRight(uri, "=")+"/etc/passwd+"))}, nil, nil))))
+		if len(fs) != 1 || fs[0].id != SensitivePath {
+			t.Errorf("findings %+v, want sensitive-path only", fs)
+		}
+	})
 }
 
 func TestCheckKeysAndIdentity(t *testing.T) {

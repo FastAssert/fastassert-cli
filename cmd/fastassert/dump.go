@@ -248,6 +248,14 @@ func runDump(args []string, stdout, stderr io.Writer, getwd func() (string, erro
 	ctx, stop := signalContext()
 	defer stop()
 
+	// Every check has passed. An earlier run goes now: if this one fails, audit must not pass on
+	// results that no longer describe the server (cli#21).
+	if !fl.crosscheck {
+		if err := surface.ClearSurface(workdir); err != nil {
+			return fail(stderr, pathCode(err, 3), err)
+		}
+	}
+
 	d := &dumper{getenv: getenv, names: names, cmd: fl.cmd, workdir: workdir, vals: vals}
 	// One Client for every role, so the era is detected once (D3). mcpclient's guard closes the
 	// Conn when the role's ctx ends, which kills the tree; the probe adds no ctx hook of its own.
@@ -318,14 +326,14 @@ func runDump(args []string, stdout, stderr io.Writer, getwd func() (string, erro
 		out[surface.FileName(r.name, surface.DefaultView)] = data
 		done = append(done, kept{f.Role, f.View, countNote(f), f.Evidence, len(f.Tools)+len(f.Prompts)+len(f.Resources) == 0})
 	}
-	// D13: before anything is cleared or written, no forwarded value may sit in a surface.
+	// D13: before anything is written, no forwarded value may sit in a surface.
 	if leak != nil {
 		return leaked()
 	}
 	for _, k := range done {
 		reportEvidence(stderr, k.role, k.view, k.evidence, k.empty, vals)
 	}
-	// A signal after the last listing still stops the run before anything is cleared.
+	// A signal after the last listing still stops the run before anything is written.
 	if ctx.Err() != nil {
 		say(stderr, "stopped by signal")
 		return 4
@@ -345,8 +353,15 @@ func runDump(args []string, stdout, stderr io.Writer, getwd func() (string, erro
 	for _, k := range done {
 		notef(stderr, "%s", k.count)
 	}
+	partial := false // --role left out roles dump could have listed
+	if fl.role != nil && !fl.crosscheck {
+		if all, _ := dumpRoles(declared, roleEnv, nil, io.Discard); len(all) > 1 {
+			partial = true
+			notef(stderr, "--role replaces %s: it now holds only role %q; run dump without --role before audit or lock --update", surface.SurfaceDir, *fl.role)
+		}
+	}
 	// The next step, on a plain local dump only (cli#105): a hint, so the lockfile is not read.
-	if !fl.crosscheck && !ci { // --base outside CI has already exited 2
+	if !fl.crosscheck && !ci && !partial { // --base outside CI has already exited 2
 		if _, err := os.Lstat(filepath.Join(workdir, lock.FileName)); errors.Is(err, fs.ErrNotExist) {
 			hintf(stderr, "next, fastassert lock --update writes %s", lock.FileName)
 		} else {

@@ -303,7 +303,7 @@ func TestDumpUsage(t *testing.T) {
 	var out, errb bytes.Buffer
 	code := run([]string{"dump", "-h"}, strings.NewReader(""), &out, &errb, wd(t.TempDir()), noEnv)
 	if code != 0 || out.String() != readFile(t, helpGolden("dump")) ||
-		!strings.Contains(out.String(), "replaces all surface files") || errb.Len() != 0 {
+		!strings.Contains(out.String(), "removes the surface files") || errb.Len() != 0 {
 		t.Fatalf("exit %d stdout %q stderr %q", code, out.String(), errb.String())
 	}
 }
@@ -624,13 +624,17 @@ func TestDumpDefaultAndRoleEnvEvidence(t *testing.T) {
 	}
 }
 
-// A failing role writes nothing, and the earlier run is left as it was.
-func TestDumpFailingRoleWritesNothing(t *testing.T) {
+// A failing role writes nothing, and the earlier run is gone: audit must not judge results of a
+// server that no longer starts (cli#21).
+func TestDumpFailingRoleClearsEarlierRun(t *testing.T) {
 	dir := t.TempDir()
 	writeConfig(t, dir, "schemaVersion: 1\nroles: [viewer, broken]\nci:\n  roleEnv:\n    viewer: {FASTASSERT_ROLE: viewer}\n    broken: {FASTASSERT_ROLE: broken}\n")
-	writeRun(t, dir, "r1", sf{role: "viewer", tools: []any{tool("old", "")}})
-	writeMarker(t, dir, "r1")
-	before := listing(t, dir) + readFile(t, fileAt(dir, ".fastassert/surface/viewer.json"))
+	old := []sf{{role: "viewer", tools: []any{tool("old", "")}}, {role: "broken", tools: []any{tool("old", "")}}}
+	seedLock(t, dir, old...)
+	newRun(t, dir, old...)
+	if code, out, errb := auditIn(t, dir, noEnv); code != 0 {
+		t.Fatalf("audit of the earlier run: exit %d stdout %q stderr %q", code, out, errb)
+	}
 	code, out, errb := dumpIn(t, dir, pathEnv(nil), "--cmd", fakeCmd("roles"))
 	if code != 3 || out != "" {
 		t.Fatalf("exit %d stdout %q stderr %q, want 3", code, out, errb)
@@ -638,8 +642,128 @@ func TestDumpFailingRoleWritesNothing(t *testing.T) {
 	if !strings.Contains(errb, `role "broken"`) {
 		t.Errorf("stderr does not name the role: %q", errb)
 	}
-	if after := listing(t, dir) + readFile(t, fileAt(dir, ".fastassert/surface/viewer.json")); after != before {
-		t.Error("a failing role changed the files")
+	if exists(t, fileAt(dir, ".fastassert/surface/viewer.json")) {
+		t.Error("the earlier run's surface file is still there")
+	}
+	if id, err := surface.ReadRunMarker(dir); err != nil || id != "incomplete-write" {
+		t.Errorf("run marker %q %v, want the guard", id, err)
+	}
+	if code, _, errb := auditIn(t, dir, noEnv); code != 2 || !strings.Contains(errb, "the last dump did not finish") {
+		t.Errorf("audit after the failed dump: exit %d stderr %q, want 2 and the reason", code, errb)
+	}
+}
+
+// Files of an earlier run that a failed dump could not remove are refused too: the guard marker
+// stops audit as it stops lock --update (cli#21).
+func TestUnfinishedDumpRefused(t *testing.T) {
+	dir := t.TempDir()
+	old := sf{role: "default", tools: []any{tool("old", "")}}
+	seedLock(t, dir, old)
+	newRun(t, dir, old)
+	writeMarker(t, dir, "incomplete-write")
+	const want = "error: the last dump did not finish, so the files in .fastassert/surface cannot be used\n" +
+		"hint: run fastassert dump again, or delete .fastassert and rerun the tests\n"
+	if code, out, errb := auditIn(t, dir, noEnv); code != 2 || out != "" || errb != want {
+		t.Errorf("audit: exit %d stdout %q stderr %q, want 2 %q", code, out, errb, want)
+	}
+	if code, _, errb := lockIn(t, dir, noEnv, "--update"); code != 2 || errb != want {
+		t.Errorf("lock --update: exit %d stderr %q, want 2 %q", code, errb, want)
+	}
+}
+
+// Nothing is cleared before the last check, nor by --crosscheck; and a directory dump cannot
+// clear stops it before the server starts.
+func TestDumpClearsOnlyBeforeStart(t *testing.T) {
+	earlier := func(t *testing.T) (string, func() string) {
+		dir := t.TempDir()
+		writeRun(t, dir, "r1", sf{role: "viewer", tools: []any{tool("old", "")}})
+		writeMarker(t, dir, "r1")
+		return dir, func() string {
+			return listing(t, dir+"/.fastassert/surface") + readFile(t, fileAt(dir, ".fastassert/run.json"))
+		}
+	}
+	t.Run("a refused environment", func(t *testing.T) {
+		dir, state := earlier(t)
+		writeConfig(t, dir, "schemaVersion: 1\nenv: [PATH]\n")
+		before := state()
+		if code, _, errb := dumpIn(t, dir, pathEnv(nil), "--cmd", fakeCmd("modern")); code != 2 {
+			t.Fatalf("exit %d stderr %q, want 2", code, errb)
+		}
+		if state() != before {
+			t.Error("the earlier run changed")
+		}
+	})
+	t.Run("a failed crosscheck", func(t *testing.T) {
+		dir, state := earlier(t)
+		before := state()
+		if code, _, errb := dumpIn(t, dir, pathEnv(nil), "--cmd", "exit 7", "--crosscheck"); code != 3 {
+			t.Fatalf("exit %d stderr %q, want 3", code, errb)
+		}
+		if state() != before {
+			t.Error("the earlier run changed")
+		}
+	})
+	t.Run("a foreign entry", func(t *testing.T) {
+		dir, state := earlier(t)
+		if err := os.WriteFile(fileAt(dir, ".fastassert/surface/notes.txt"), []byte("x"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		before, started := state(), filepath.Join(dir, "started")
+		code, _, errb := dumpIn(t, dir, pathEnv(nil), "--cmd", "touch "+shQuote(started))
+		if code != 4 || !strings.Contains(errb, "notes.txt") {
+			t.Fatalf("exit %d stderr %q, want 4 naming the file", code, errb)
+		}
+		if exists(t, started) {
+			t.Error("the server was started")
+		}
+		if state() != before {
+			t.Error("the earlier run changed")
+		}
+	})
+}
+
+// An earlier file whose name differs only in letter case is cleared with the rest, not refused.
+func TestDumpClearsOtherCase(t *testing.T) {
+	dir := t.TempDir()
+	writeRun(t, dir, "r1", sf{role: "Default", tools: []any{tool("old", "")}})
+	writeMarker(t, dir, "r1")
+	if code, _, errb := dumpIn(t, dir, pathEnv(nil), "--cmd", fakeCmd("modern")); code != 0 {
+		t.Fatalf("exit %d stderr %q", code, errb)
+	}
+	if got := toolNames(t, surfaceJSON(t, dir, ".fastassert/surface/default.json")); len(got) != 1 || got[0] != "lookup" {
+		t.Errorf("tools %q, want the new run's", got)
+	}
+	if l := listing(t, fileAt(dir, ".fastassert/surface")); strings.Count(l, ".json") != 1 || !strings.Contains(l, "default.json") {
+		t.Errorf("surface files %q, want default.json only", l)
+	}
+}
+
+// --role replaces the whole surface directory, so dump says so when it could have listed more.
+func TestDumpRoleNote(t *testing.T) {
+	const two = "schemaVersion: 1\nroles: [viewer, admin]\nci:\n  roleEnv:\n    viewer: {FASTASSERT_ROLE: viewer}\n    admin: {FASTASSERT_ROLE: admin}\n"
+	const one = "schemaVersion: 1\nroles: [viewer, admin]\nci:\n  roleEnv:\n    viewer: {FASTASSERT_ROLE: viewer}\n"
+	const note = `note: --role replaces .fastassert/surface: it now holds only role "viewer"; run dump without --role before audit or lock --update` + "\n"
+	for name, c := range map[string]struct {
+		cfg  string
+		args []string
+		want bool
+	}{
+		"one of two roles":     {two, []string{"--role", "viewer"}, true},
+		"the only role":        {one, []string{"--role", "viewer"}, false},
+		"every role":           {two, nil, false},
+		"crosscheck, one role": {two, []string{"--role", "viewer", "--crosscheck"}, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			writeConfig(t, dir, c.cfg)
+			code, _, errb := dumpIn(t, dir, pathEnv(nil), append([]string{"--cmd", fakeCmd("roles")}, c.args...)...)
+			if code != 0 || strings.Contains(errb, note) != c.want {
+				t.Errorf("exit %d, note wanted %v, stderr %q", code, c.want, errb)
+			}
+			if c.want && strings.Contains(errb, "hint: next,") {
+				t.Errorf("a hint to go on follows the note: %q", errb)
+			}
+		})
 	}
 }
 
@@ -1455,6 +1579,21 @@ func TestDumpServerErrorValueRedacted(t *testing.T) {
 			noPiece(t, errb, leakValue)
 			noOutput(t, dir)
 		})
+	}
+}
+
+// A short forwarded value inside a known token must not stop the token from being recognised
+// in a server's error (cli#21).
+func TestDumpValueInsideTokenRedacted(t *testing.T) {
+	dir := t.TempDir()
+	writeConfig(t, dir, "schemaVersion: 1\nenv: [MODE]\n")
+	env := pathEnv(map[string]string{"MODE": ghToken[:4]})
+	code, _, errb := dumpIn(t, dir, env, "--cmd", fakeCmd("plantederr", "0"))
+	if code != 3 || !strings.Contains(errb, "<redacted:MODE>") {
+		t.Fatalf("exit %d, want 3 and a redacted error", code)
+	}
+	if strings.Contains(errb, ghToken[4:]) {
+		t.Error("the rest of the token was printed")
 	}
 }
 
