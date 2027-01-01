@@ -385,6 +385,13 @@ func checkRules(set *surface.Set, in *auditInputs, changes []lock.Change, scope 
 	}
 	today := now().UTC().Truncate(24 * time.Hour)
 	fs = report.Apply(fs, in.cfg, today)
+	if in.cfg != nil {
+		for _, x := range in.cfg.Suppressions {
+			if today.After(x.Expires) {
+				notef(stderr, "the suppression of %s at %q expired on %s and no longer applies", x.Rule, x.Location, x.Expires.Format(time.DateOnly))
+			}
+		}
+	}
 	report.Sort(fs)
 	return fs, failOn, rolesrule.NoOrder(input), 0
 }

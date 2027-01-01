@@ -63,6 +63,7 @@ Recorded limits:
 - Homoglyphs (Cyrillic `а` for Latin `a`) and NBSP are not hidden Unicode. A ZWJ or ZWNJ after an Indic virama, or a ZWNJ next to an Arabic letter, is exempt, so smuggling in those positions is missed.
 - Reference-style Markdown images (`![x][r]`), CSS or SVG loads, and schemes hidden by escapes (a backslash before the colon, `&#58;`) are not read.
 - `encoded-run` misses payloads split into chunks under 48 characters (by spaces or across array elements), spaced hex bytes (`48 65 6c`), and text inside the claims of a JWT whose header names `alg` and whose signature is binary.
+- `encoded-run` does not report an entry's own icon (`icons/<n>/src`) that is wholly a base64 SVG data URI (`data:image/svg+xml;base64,…`), since SVG is text. The SVG is not decoded, so text hidden in it is missed; the other rules still read the raw value.
 - One selector after a Han, Mongolian, Phags-pa or Myanmar character or a symbol is exempt, so selector smuggling after those characters is missed.
 - HIGH on legitimate text, suppress per location: ANSI escape sequences (`control`), a byte-order mark inside a string, a ZWSP outside Thai, Lao, Khmer and Myanmar (Japanese, say), unbalanced bidi isolates.
 - A `tool-name-invalid` finding for a name that ends in whitespace or holds control characters cannot be suppressed (the config refuses the location).
