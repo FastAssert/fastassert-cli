@@ -119,7 +119,8 @@ func longestPrefix(span string) string {
 func isTokenByte(c byte) bool { return isAlnum(c) || c == '_' || c == '-' }
 
 // tailSpan returns where the cut token at the end of s starts: the earliest pattern prefix at a
-// token boundary within the trailing run of [A-Za-z0-9_-]. No window: keys of any length count.
+// token boundary within the trailing run of [A-Za-z0-9_-], or one of dottedPrefixes within the run
+// that goes on across at most maxDots dots. No window: keys of any length count.
 func tailSpan(s string) (int, bool) { return tailSpanAt(s, atBoundary) }
 
 // tailSpanAt is tailSpan with the boundary test given: atBoundary for raw values, atPrintBoundary
@@ -128,6 +129,23 @@ func tailSpanAt(s string, at func(string, int) bool) (int, bool) {
 	from := len(s)
 	for from > 0 && isTokenByte(s[from-1]) {
 		from--
+	}
+	dotted := from
+	for dots := 0; dotted > 0; dotted-- {
+		if s[dotted-1] == '.' {
+			if dots++; dots > maxDots {
+				break
+			}
+		} else if !isTokenByte(s[dotted-1]) {
+			break
+		}
+	}
+	for i := dotted; i < from; i++ {
+		for _, p := range dottedPrefixes {
+			if strings.HasPrefix(s[i:], p) && at(s, i) {
+				return i, true
+			}
+		}
 	}
 	for i := from; i < len(s); i++ {
 		if !at(s, i) {

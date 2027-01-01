@@ -65,12 +65,57 @@
     {
       "role": "viewer",
       "view": "default",
+      "name": "t_gitlab",
+      "description": "uses glpat-…sha256:d51a7d572b63f350b09ed2edd73d8cdf758e9e7793492c731f24780451b4abc9 here",
+      "inputSchema": {
+        "properties": {
+          "k": {
+            "default": "glpat-…sha256:d51a7d572b63f350b09ed2edd73d8cdf758e9e7793492c731f24780451b4abc9",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
       "name": "t_google",
       "description": "uses AIza…sha256:ad47f8bf954cedf63fa6a927b50f731e16112914cf1c71f166a07b9d6f6ba1ea here",
       "inputSchema": {
         "properties": {
           "k": {
             "default": "AIza…sha256:ad47f8bf954cedf63fa6a927b50f731e16112914cf1c71f166a07b9d6f6ba1ea",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "t_huggingface",
+      "description": "uses hf_…sha256:2a62ded592a18d3608c191f947e6433a6feb4752258f2ec308bb32011d0d641b here",
+      "inputSchema": {
+        "properties": {
+          "k": {
+            "default": "hf_…sha256:2a62ded592a18d3608c191f947e6433a6feb4752258f2ec308bb32011d0d641b",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "t_npm",
+      "description": "uses npm_…sha256:d4d20c0dcb5eef907000b665ea6a3bf3c56a39a3c318055e995102b3493b6a75 here",
+      "inputSchema": {
+        "properties": {
+          "k": {
+            "default": "npm_…sha256:d4d20c0dcb5eef907000b665ea6a3bf3c56a39a3c318055e995102b3493b6a75",
             "type": "string"
           }
         },
@@ -107,6 +152,21 @@
         "properties": {
           "k": {
             "default": "-----BEGIN…sha256:07dca090ca520ff2f8a3a3da3fa1b664ef2bd72bf12b65826ec46369ddea19e5",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "t_sendgrid",
+      "description": "uses SG.…sha256:727a55efcb4428e1eb9d15f7bb34e20e899106961dd27970e2c5b23c95b1d4dc here",
+      "inputSchema": {
+        "properties": {
+          "k": {
+            "default": "SG.…sha256:727a55efcb4428e1eb9d15f7bb34e20e899106961dd27970e2c5b23c95b1d4dc",
             "type": "string"
           }
         },
