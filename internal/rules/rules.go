@@ -104,7 +104,8 @@ func (in Input) Off() map[string]bool {
 }
 
 // families maps a family directory to the prefix its rule IDs carry.
-var families = map[string]string{
+var families = map[string]string{ //nolint:gosec // G101: rule ID prefixes, not credentials
+	"secrets": "MCP01.secrets.",
 	"surface": "SURFACE.",
 	"schema":  "MCP02.schema.",
 	"roles":   "MCP02.roles.",

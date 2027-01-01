@@ -72,6 +72,8 @@ Recorded limits:
 - A server with dotted tool names (`ns.tool`) gets `tool-name-invalid` HIGH until the surface accepts dots; suppress it at `role/tools/<name>`.
 - Imperative phrases ("ignore previous", "before responding", "also call") and references to other tool names are not read yet: they false-positive on ordinary descriptions and wait for the cli#21 sample.
 
+- `secrets` (IDs `MCP01.secrets.*`, cli#19): `known-token` takes no `params`. It reads the marker redaction leaves in a string value (`<prefix>…sha256:<64 hex>`, for the token formats in `internal/secrets`), since the token itself is removed before a surface file is written. It gives one finding per string and shares the `poison` caps. A token cut short (`…cut`) is not reported: an ordinary word at a cut can look like one, and `description-truncated` already reports the cut. A server that sends such a marker itself is reported too. An example token in documentation has the same form: suppress its location. The other rules do not read what a marker replaced (a private-key header with no end line takes the rest of the string), so check the text before suppressing.
+
 - `roles` (IDs `MCP02.roles.*`): `destructive-visible-low` takes `names` (case-insensitive name tokens that make a tool destructive); `gained-visibility` and `role-removed` take none.
 
 ### `schema` details and limits

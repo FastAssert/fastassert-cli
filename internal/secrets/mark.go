@@ -3,6 +3,7 @@ package secrets
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"regexp"
 	"slices"
 	"strings"
 	"unicode/utf8"
@@ -103,6 +104,22 @@ func MarkLimit(s string, cut bool, limit int) (out string, tail, truncated bool)
 	}
 	put(s[last:], true)
 	return b.String(), tail, truncated
+}
+
+// markerRE matches what Mark leaves for a token. A cut token's marker ("…cut") is not one: a plain
+// word that starts like a token gives it too.
+var markerRE = func() *regexp.Regexp {
+	quoted := make([]string, len(prefixes))
+	for i, p := range prefixes {
+		quoted[i] = regexp.QuoteMeta(p)
+	}
+	return regexp.MustCompile("(?:" + strings.Join(quoted, "|") + ")" + ellipsis + "sha256:[0-9a-f]{64}")
+}()
+
+// HoldsMarker reports whether s holds the marker of a known token, so a rule can report a token it
+// never sees (MCP01.secrets.known-token).
+func HoldsMarker(s string) bool {
+	return strings.Contains(s, ellipsis+"sha256:") && markerRE.MatchString(s)
 }
 
 // longestPrefix is the longest of the patterns' fixed prefixes that span starts with, or "".

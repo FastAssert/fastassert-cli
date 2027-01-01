@@ -52,6 +52,7 @@ ci:
 
 - `SURFACE.*`: unbounded pagination, progressive discovery, a lockfile due a cosmetic refresh (INFO).
 - `MCP02.roles.*`, `MCP02.schema.*`: role visibility (gained tools, removed roles, destructive tools on low roles) and schema tightness (widened parameters, unbounded paths, URLs and strings).
+- `MCP01.secrets.known-token`: a known token format in what a client reads.
 - `MCP03.poison.*`: hidden Unicode and markup, encoded runs, sensitive paths, invalid tool names and cut descriptions in what the model reads.
 
 Findings are plain text on stdout: a PASS or FAIL line first, then what fails by severity, coloured on a terminal and in GitHub Actions, GitLab and CircleCI logs (`--color auto|always|never`, `NO_COLOR` honoured; in those CIs even when piped, so a step that parses it sets `NO_COLOR=1` or uses `-f json`). `fastassert audit --format json` (or `sarif`) prints one document on stdout instead, and the verdict on stderr; `--all` applies to text only. In SARIF, INFO findings are notes, and so are suppressed ones, because GitHub ignores SARIF suppressions: dismiss such an alert once in GitHub. GitHub limits SARIF uploads (result count and file size); uploading is the Action's job (v0.1.x). `ci.failOn` sets the lowest severity that fails the run (`high` by default).
