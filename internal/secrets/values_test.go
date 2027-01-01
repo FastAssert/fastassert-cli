@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math/rand"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -58,6 +59,38 @@ func TestRedactValues(t *testing.T) {
 				t.Fatalf("got %q, want %q", got, tc.want)
 			}
 		})
+	}
+}
+
+// redactedLabel is one label of Redact or RedactValues.
+var redactedLabel = regexp.MustCompile(`<redacted:[A-Za-z0-9_-]+>`)
+
+// TestRedactValuesInsideToken: a value that is, or overlaps, part of a known token leaves no byte
+// of that token, whatever the value (cli#21). Redacting the value alone would split the token, so
+// Redact could no longer recognise the rest: MODE=live inside a live Stripe key, say.
+func TestRedactValuesInsideToken(t *testing.T) {
+	for _, tok := range append(bareTokens(), pemBlock("MIIabc\nDEF+/=")) {
+		text := "x " + tok + " y"
+		for n := minValue; n <= len(text); n = n*3/2 + 1 {
+			for i := 0; i+n <= len(text); i++ {
+				v := text[i : i+n]
+				got := Redact(RedactValues(text, map[string]string{"V": v}))
+				if rest := redactedLabel.ReplaceAllString(got, ""); strings.Trim(rest, "xy ") != "" {
+					t.Fatalf("value %q in %.12s…: %d bytes of the token are left", v, tok, len(rest))
+				}
+			}
+		}
+	}
+}
+
+// The same for a token cut short at the end of a mapped evidence key (cli#128).
+func TestRedactValuesInsideCutKey(t *testing.T) {
+	tok := cat("sk", "_live_", rep("a1B2", 3))
+	for _, ell := range []string{"\u2026", escEllipsis} {
+		got := Redact(RedactValues("key "+tok+ell+hex64, map[string]string{"MODE": "live"}))
+		if want := "key <redacted:cut><redacted:MODE><redacted:cut>" + ell + hex64; got != want {
+			t.Errorf("got %q, want %q", got, want)
+		}
 	}
 }
 

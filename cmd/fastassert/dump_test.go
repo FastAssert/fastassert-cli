@@ -1458,6 +1458,21 @@ func TestDumpServerErrorValueRedacted(t *testing.T) {
 	}
 }
 
+// A short forwarded value inside a known token must not stop the token from being recognised
+// in a server's error (cli#21).
+func TestDumpValueInsideTokenRedacted(t *testing.T) {
+	dir := t.TempDir()
+	writeConfig(t, dir, "schemaVersion: 1\nenv: [MODE]\n")
+	env := pathEnv(map[string]string{"MODE": ghToken[:4]})
+	code, _, errb := dumpIn(t, dir, env, "--cmd", fakeCmd("plantederr", "0"))
+	if code != 3 || !strings.Contains(errb, "<redacted:MODE>") {
+		t.Fatalf("exit %d, want 3 and a redacted error", code)
+	}
+	if strings.Contains(errb, ghToken[4:]) {
+		t.Error("the rest of the token was printed")
+	}
+}
+
 // S-1: a tool named with a forwarded value that holds a quote is skipped with evidence, and the
 // D13 refusal stops the run without printing any piece of the value.
 func TestDumpQuotedValueInToolNameRefused(t *testing.T) {
