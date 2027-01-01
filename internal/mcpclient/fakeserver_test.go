@@ -476,13 +476,22 @@ func (l *fakeLister) answer(method string, params json.RawMessage) string {
 		}
 		return fakePage(key, []string{`{"name":"p2"}`}, "")
 	}
+	if key == "resourceTemplates" && l.scenario == "errtemplates" {
+		return `"error":{"code":-32603,"message":"Internal error"}`
+	}
+	if key == "resourceTemplates" && l.scenario == "nftemplates2" { // page 1, then not found
+		if cursor == nil {
+			return fakePage(key, nil, fakeNext("x"))
+		}
+		return fakeNotFound
+	}
 	if key != "tools" {
 		return fakePage(key, nil, "")
 	}
 	l.pages++
 	one := []string{fakeTool(fmt.Sprintf("t%d", l.pages), "")}
 	switch l.scenario {
-	case "":
+	case "", "nftemplates2", "errtemplates":
 		return fakePage(key, nil, "")
 	case "many": // 250 tools, 10 per page, cursors p1 to p24
 		i := 0

@@ -620,6 +620,8 @@ func TestListHostileListingFails(t *testing.T) {
 		"conn closed mid-listing/legacy": {legacyMode, "closemid", 3},
 		"other error response":           {modernMode, "error", 3},
 		"-32601 on page 2":               {modernMode, "nfpage2", 3},
+		"-32601 on templates page 2":     {modernMode, "nftemplates2", 3},
+		"another error on templates":     {modernMode, "errtemplates", 3},
 		"nextCursor not a string":        {modernMode, "badcursor", 3},
 		"result not an object":           {modernMode, "notobject", 3},
 		"input_required on page 2":       {modernMode, "inputreq", 3},
@@ -856,12 +858,29 @@ func TestListUndeclaredCapabilityNotFoundIsNote(t *testing.T) {
 	}
 }
 
-// -32601 on a declared capability is a broken server: exit 3. Templates are declared by
-// "resources".
+// Servers declare resources without implementing resources/templates/list, which no capability
+// names: -32601 on its first page is an empty list with a Note (cli#21).
+func TestListTemplatesNotFoundIsNote(t *testing.T) {
+	for name, c := range map[string]struct{ mode, env, body string }{
+		"modern": {modernMode, envFakeDiscover, discoverWithCaps(`{"resources":{}}`)},
+		"legacy": {legacyMode, envFakeInit, initWithCaps(`{"resources":{}}`)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newFixture(t, c.mode, withEnv(c.env, c.body), withEnv(envFakeList, "nf:resourceTemplates"))
+			res, _ := listed(t, f)
+			want := []string{"resources/templates/list is not supported by this server; recorded as none"}
+			if len(res.Pages.ResourceTemplates) != 0 || len(res.Pages.Resources) != 1 || !reflect.DeepEqual(res.Notes, want) {
+				t.Errorf("pages %s notes %q, want %q", pagesText(res.Pages), res.Notes, want)
+			}
+		})
+	}
+}
+
+// -32601 on any other list of a declared capability is a broken server: exit 3.
 func TestListDeclaredCapabilityNotFoundFails(t *testing.T) {
 	for name, c := range map[string]struct{ mode, env, body, scenario string }{
 		"tools":            {modernMode, envFakeDiscover, discoverWithCaps(`{"tools":{}}`), "nf:tools"},
-		"templates":        {modernMode, envFakeDiscover, discoverWithCaps(`{"resources":{}}`), "nf:resourceTemplates"},
+		"resources":        {modernMode, envFakeDiscover, discoverWithCaps(`{"resources":{}}`), "nf:resources"},
 		"declared as null": {modernMode, envFakeDiscover, discoverWithCaps(`{"prompts":null}`), "nf:prompts"},
 		"legacy resources": {legacyMode, envFakeInit, initWithCaps(`{"resources":{"subscribe":true}}`), "nf:resources"},
 	} {

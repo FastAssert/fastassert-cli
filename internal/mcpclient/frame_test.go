@@ -152,6 +152,32 @@ func TestReadMessageStreamClosed(t *testing.T) {
 	wantCode(t, err, 3)
 }
 
+// A server that logs to stdout breaks the protocol: the error says where logs belong, and does
+// not echo the line, whose cut could split a token past redaction (cli#21).
+func TestReadMessageLogLine(t *testing.T) {
+	const hint = "(logs belong on stderr, not stdout)"
+	for _, line := range []string{"2027/01/01 12:00:00 listening", "[INFO] started", "Server running", `{"jsonrpc":"2.0",}`, `{"level":"info","msg":"started"}`, `["started"]`, "2027"} {
+		_, err := readOne(t, line+"\n")
+		wantCode(t, err, 3)
+		if !strings.Contains(err.Error(), hint) {
+			t.Errorf("%q: error %q lacks the hint", line, err)
+		}
+		if strings.Contains(err.Error(), "listening") || strings.Contains(err.Error(), "started") || strings.Contains(err.Error(), "running") {
+			t.Errorf("%q: the line is echoed: %q", line, err)
+		}
+	}
+	for range 20 { // of several unexpected keys, always the first in order
+		if _, err := readOne(t, `{"msg":"x","time":1,"level":"info","pid":2}`+"\n"); !strings.Contains(err.Error(), `key "level" `) {
+			t.Fatalf("error %q does not name the first key", err)
+		}
+	}
+	_, err := readOne(t, `{"jsonrpc":"2.0","id":1,"result":[`+strings.Repeat("0,", surface.MaxValues)+"0]}\n")
+	wantCode(t, err, 4)
+	if strings.Contains(err.Error(), hint) {
+		t.Errorf("the value cap carries the log hint: %q", err)
+	}
+}
+
 func TestReadMessageCRLFAndBlankLines(t *testing.T) {
 	r := newFrameReader(strings.NewReader("\n\r\n" + `{"jsonrpc":"2.0","id":7,"result":{"a":1}}` + "\r\n\n" + `{"jsonrpc":"2.0","method":"m","params":{}}` + "\n"))
 	m, err := r.read()
