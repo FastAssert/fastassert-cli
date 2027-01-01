@@ -14,8 +14,8 @@ const minValue = 4
 
 // RedactValues replaces known values (dump's forwarded env: values, by name) in text the server
 // influences with <redacted:NAME>. Each value of 4 bytes or more is matched raw, %q-escaped,
-// JSON-escaped (canonical and encoding/json) and %q-escaped JSON, every occurrence, longest
-// first, so a value inside or overlapping another leaves no tail. A cut fragment is redacted
+// JSON-escaped (canonical and encoding/json), %q-escaped JSON and JSON-pointer-escaped, and in all
+// of these forms with its line ends normalised and its end trimmed, every occurrence, longest first, so a value inside or overlapping another leaves no tail. A cut fragment is redacted
 // too: a suffix of the text, or of the text before any `"`, that equals a prefix of 4 bytes or
 // more of one of those forms (an error message that cut and quoted the value). Known secret
 // patterns are not redacted here; that is Redact.
@@ -86,7 +86,10 @@ func RedactValues(text string, vals map[string]string) string {
 }
 
 // valueForms is v as error messages and JSON print it: raw, %q-escaped, JSON-escaped (canonical
-// and encoding/json, which also escapes <, >, & and U+2028/2029) and each JSON form %q-escaped.
+// and encoding/json, which also escapes <, >, & and U+2028/2029) and each JSON form %q-escaped,
+// and as a token of a JSON pointer, raw and %q-escaped (cli#19). A value with a CR or trailing
+// whitespace (a secret that keeps its file's last newline) also gives the forms of the value as
+// canon.NormalizeDescription leaves it.
 func valueForms(v string) []string {
 	q := func(s string) string { x := strconv.Quote(s); return x[1 : len(x)-1] }
 	out := []string{v, q(v)}
@@ -98,6 +101,12 @@ func valueForms(v string) []string {
 	}
 	for _, j := range out[2:] {
 		out = append(out, q(j))
+	}
+	if p := escapeToken(v); p != v {
+		out = append(out, p, q(p))
+	}
+	if n := canon.NormalizeDescription(v); n != v && len(n) >= minValue {
+		out = append(out, valueForms(n)...) // n is its own normal form: one level
 	}
 	return out
 }

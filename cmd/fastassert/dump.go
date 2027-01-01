@@ -611,31 +611,49 @@ func findForwarded(f *surface.File, data []byte, vals map[string]string) (name, 
 		data = bytes.ReplaceAll(data, esc, []byte("##["))
 	}
 	for _, n := range names {
-		if len(vals[n]) < minLeak {
-			continue
+		// A description is written with its line ends normalised and its end trimmed, so a value
+		// with a last newline, or a CRLF, is there in that form (cli#19).
+		forms := []string{vals[n]}
+		if norm := canon.NormalizeDescription(vals[n]); norm != vals[n] {
+			forms = append(forms, norm)
 		}
-		needle, ok := jsonText(vals[n])
-		if !ok || !bytes.Contains(data, needle) {
-			if cutInKey(f.Evidence, vals[n]) {
-				return n, "outside the entries (server block or evidence)", true
-			}
-			continue
-		}
-		for _, l := range []struct {
-			kind    string
-			entries []any
-		}{{"tool", f.Tools}, {"prompt", f.Prompts}, {"resource", f.Resources}} {
-			for _, e := range l.entries {
-				enc, err := canon.Compact(e)
-				if err != nil || !bytes.Contains(enc, needle) {
-					continue
-				}
-				return n, fmt.Sprintf("%s %q", l.kind, secrets.RedactValues(entryKey(e), vals)), true
+		for _, v := range forms {
+			if where, ok := findValue(f, data, v, vals); ok {
+				return n, where, true
 			}
 		}
-		return n, "outside the entries (server block or evidence)", true
 	}
 	return "", "", false
+}
+
+// findValue is findForwarded for one value v.
+func findValue(f *surface.File, data []byte, v string, vals map[string]string) (where string, ok bool) {
+	if len(v) < minLeak {
+		return "", false
+	}
+	needle, ok := jsonText(v)
+	if !ok || !bytes.Contains(data, needle) {
+		if cutInKey(f.Evidence, v) {
+			return "outside the entries (server block or evidence)", true
+		}
+		if label, key, ok := cutInDescription(f, v); ok {
+			return fmt.Sprintf("%s %q", label, secrets.RedactValues(key, vals)), true
+		}
+		return "", false
+	}
+	for _, l := range []struct {
+		kind    string
+		entries []any
+	}{{"tool", f.Tools}, {"prompt", f.Prompts}, {"resource", f.Resources}} {
+		for _, e := range l.entries {
+			enc, err := canon.Compact(e)
+			if err != nil || !bytes.Contains(enc, needle) {
+				continue
+			}
+			return fmt.Sprintf("%s %q", l.kind, secrets.RedactValues(entryKey(e), vals)), true
+		}
+	}
+	return "outside the entries (server block or evidence)", true
 }
 
 // cutInKey reports whether a mapped evidence key (cli#128) keeps the start of the value v cut
@@ -648,10 +666,46 @@ func cutInKey(ev []surface.Evidence, v string) bool {
 		if !ok {
 			continue
 		}
-		for k := min(len(kept), len(v)-1); k >= 4; k-- {
-			if strings.HasSuffix(kept, v[:k]) {
-				return true
+		if endsInStart(kept, v) {
+			return true
+		}
+	}
+	return false
+}
+
+// cutInDescription reports the entry whose description Build cut (its evidence says so) inside the
+// value v, by the same rule as cutInKey (cli#19).
+func cutInDescription(f *surface.File, v string) (label, key string, ok bool) {
+	cut := map[[2]string]bool{}
+	for _, e := range f.Evidence {
+		if e.RuleID == surface.RuleDescriptionTruncated {
+			cut[[2]string{e.Kind, e.Key}] = true
+		}
+	}
+	if len(cut) == 0 {
+		return "", "", false
+	}
+	for _, l := range []struct {
+		kind, label string
+		entries     []any
+	}{{"tools", "tool", f.Tools}, {"prompts", "prompt", f.Prompts}, {"resources", "resource", f.Resources}} {
+		for _, e := range l.entries {
+			m, _ := e.(map[string]any)
+			d, _ := m["description"].(string)
+			key := lock.EntryKey(l.kind, m) // as Build keys its evidence: a resource by its URI
+			if cut[[2]string{l.kind, surface.EvidenceKey(key)}] && endsInStart(d, v) {
+				return l.label, key, true
 			}
+		}
+	}
+	return "", "", false
+}
+
+// endsInStart reports whether s ends in the first 4 or more bytes of v, but not in all of it.
+func endsInStart(s, v string) bool {
+	for k := min(len(s), len(v)-1); k >= 4; k-- {
+		if strings.HasSuffix(s, v[:k]) {
+			return true
 		}
 	}
 	return false

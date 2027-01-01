@@ -9,6 +9,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/FastAssert/fastassert-cli/internal/canon"
+	"github.com/FastAssert/fastassert-cli/internal/secrets"
 )
 
 // Pages are the raw SDK list results a helper sent, one JSON value per page, in the order
@@ -44,6 +45,15 @@ func cutRunes(s string, max int) string {
 		n--
 	}
 	return s[:n]
+}
+
+// quotedKey is an entry's key as an error quotes it: at most MaxEvidenceKey bytes, without a token
+// the cut shortened, which the printed line's redaction could not recognise (cli#19).
+func quotedKey(key string) string {
+	if len(key) <= MaxEvidenceKey {
+		return key
+	}
+	return secrets.DropCutToken(cutRunes(key, MaxEvidenceKey))
 }
 
 type builder struct {
@@ -222,7 +232,7 @@ func (b *builder) entry(f *File, kind string, raw any) error {
 		// The digest is of the entry as the server sent it, before anything is changed.
 		h, err := canon.Hash(e)
 		if err != nil {
-			return shapeErr("tools %q: %v", cutRunes(key, MaxEvidenceKey), err)
+			return shapeErr("tools %q: %v", quotedKey(key), err)
 		}
 		b.note(RuleToolNameInvalid, "tools", key, digestPrefix+hex.EncodeToString(h[:]))
 		return nil
@@ -230,7 +240,7 @@ func (b *builder) entry(f *File, kind string, raw any) error {
 	if d, present := e["description"]; present {
 		s, ok := d.(string)
 		if !ok {
-			return shapeErr("%s %q: description must be a string", final, cutRunes(key, MaxEvidenceKey))
+			return shapeErr("%s %q: description must be a string", final, quotedKey(key))
 		}
 		if len(s) > MaxDescription {
 			if key == "" {

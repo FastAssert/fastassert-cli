@@ -294,6 +294,16 @@ func EndsInCutToken(s string) bool {
 	return ok
 }
 
+// DropCutToken returns s, text a length limit has cut, without the start of a token at its end
+// (tailSpan): the rest of that token is gone, so Redact cannot recognise it in printed text. It
+// adds nothing, so RedactValues still finds a forwarded value the limit cut.
+func DropCutToken(s string) string {
+	if at, ok := tailSpan(s); ok {
+		return s[:at]
+	}
+	return s
+}
+
 // Find walks v (as decoded by encoding/json or canon: maps, slices, strings, numbers, bools,
 // nil) and returns one Match per string that holds a known secret, keys included, in walk
 // order with object keys sorted. Other types are ignored.

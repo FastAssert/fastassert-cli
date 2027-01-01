@@ -13,6 +13,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/FastAssert/fastassert-cli/internal/canon"
+	"github.com/FastAssert/fastassert-cli/internal/secrets"
 	"github.com/FastAssert/fastassert-cli/internal/surface"
 )
 
@@ -45,14 +46,15 @@ func capErr(format string, a ...any) *Error   { return &Error{Code: 4, Msg: fmt.
 // withCause attaches cause to e for errors.Is without showing it.
 func withCause(e *Error, cause error) *Error { e.cause = cause; return e }
 
-// cut shortens a server string to 256 bytes at a rune boundary.
+// cut shortens a server string to 256 bytes at a rune boundary, and drops a token the cut
+// shortened: the caller's redaction sees whole tokens only (cli#19).
 func cut(s string) string {
 	if len(s) > maxServerString {
 		n := maxServerString
 		for n > 0 && !utf8.RuneStart(s[n]) {
 			n--
 		}
-		s = s[:n]
+		s = secrets.DropCutToken(s[:n])
 	}
 	return s
 }
