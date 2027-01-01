@@ -9,7 +9,7 @@ Every direct dependency is recorded here before it is added.
 
 ## CI tools and actions
 
-Pinned by version or commit SHA; Dependabot proposes updates after a 7-day cooldown.
+Pinned by version or commit SHA; Dependabot proposes updates after a 7-day cooldown. The `github/codeql-action` steps (`init`, `analyze`, `upload-sarif`) are one Dependabot group, so a single pull request bumps them together: CodeQL refuses a run whose steps differ in version.
 
 | Dependency | Version | Licence | Why | Reviewed on |
 | --- | --- | --- | --- | --- |
