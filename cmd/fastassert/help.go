@@ -99,9 +99,11 @@ older MCP server) is started twice for the first role: the first start detects
 its protocol era. A role listed only in roles: is not dumped. --role picks one
 of these.
 
-A plain dump replaces all surface files and the run marker; --crosscheck
-writes only .fastassert/crosscheck/. The server gets PATH, a fresh empty HOME
-and the env: names of fastassert.yaml.
+A plain dump removes the surface files and marks the run incomplete before it
+starts the server, then writes new ones, so a failed dump leaves none for
+audit. With --role they hold that role only. --crosscheck writes only
+.fastassert/crosscheck/. The server gets PATH, a fresh empty HOME and the
+env: names of fastassert.yaml.
 
 The server runs with this job's privileges. The clean environment is hygiene,
 not isolation: the network is not isolated and containment is best-effort.

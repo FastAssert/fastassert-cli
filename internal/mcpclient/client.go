@@ -110,12 +110,19 @@ func (c *Client) List(ctx context.Context) (*Result, error) {
 		{methodResourcesList, "resources", "resources", &res.Pages.Resources},
 		{methodTemplatesList, "resourceTemplates", "resources", &res.Pages.ResourceTemplates},
 	} {
+		// No capability names the templates list itself, and servers that declare resources often
+		// lack it, so its absence is a Note too (cli#21).
 		_, isDeclared := declared[l.capability]
-		supported, err := c.list(ctx, s, l.m, isDeclared, l.pages)
+		templates := isDeclared && l.m == methodTemplatesList
+		supported, err := c.list(ctx, s, l.m, isDeclared && !templates, l.pages)
 		if err != nil {
 			return nil, asError(err)
 		}
-		if !supported {
+		switch {
+		case supported:
+		case templates:
+			res.Notes = append(res.Notes, l.m.name+" is not supported by this server; recorded as none")
+		default:
 			res.Notes = append(res.Notes, l.kind+": not supported, capability not declared")
 		}
 	}
@@ -133,8 +140,8 @@ type listParams struct {
 // bytes to pages. It follows nextCursor until it is absent or null, and stops early, keeping
 // every page, at MaxPages, at a cursor seen before in this list, or at a cursor over 64 KiB
 // (C12): the last page then still carries its nextCursor for surface.Build to record.
-// supported is false only for -32601 on the first page of a list that was not declared (C11).
-func (c *Client) list(ctx context.Context, s *session, m method, declared bool, pages *[]json.RawMessage) (supported bool, err error) {
+// supported is false only for -32601 on the first page of a list that is not required (C11).
+func (c *Client) list(ctx context.Context, s *session, m method, required bool, pages *[]json.RawMessage) (supported bool, err error) {
 	seen := map[[sha256.Size]byte]bool{}
 	var cursor *string
 	for {
@@ -148,7 +155,7 @@ func (c *Client) list(ctx context.Context, s *session, m method, declared bool, 
 		var rpc *rpcError
 		switch {
 		case err == nil:
-		case errors.As(err, &rpc) && rpc.Code == codeMethodNotFound && cursor == nil && !declared:
+		case errors.As(err, &rpc) && rpc.Code == codeMethodNotFound && cursor == nil && !required:
 			return false, nil
 		case errors.As(err, &rpc):
 			return true, protoErr("%s: %s", m.name, rpc.Error())

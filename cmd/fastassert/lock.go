@@ -108,6 +108,12 @@ func runLock(args []string, stdout, stderr io.Writer, getwd func() (string, erro
 // readRun reads and merges the surface files of the last run. On failure it prints the error
 // and returns a nil set and the exit code. hint ends the message for a run with no files.
 func readRun(workdir, hint string, stderr io.Writer) (*surface.Set, int) {
+	// Checked before the files: what an unfinished dump left, or could not remove, is no run (cli#21).
+	if marker, err := surface.ReadRunMarker(workdir); err == nil && marker == surface.GuardRunID {
+		say(stderr, "the last dump did not finish, so the files in %s cannot be used", surface.SurfaceDir)
+		hintf(stderr, "run fastassert dump again, or delete .fastassert and rerun the tests")
+		return nil, 2
+	}
 	files, err := surface.ReadDir(workdir)
 	if err != nil {
 		if errors.Is(err, surface.ErrTooLarge) {

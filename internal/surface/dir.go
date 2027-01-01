@@ -213,9 +213,9 @@ func ReadDir(workdir string) ([]*File, error) {
 	return out, nil
 }
 
-// guardRunID is the run ID of the marker ReplaceDir leaves while it is replacing the surface
+// GuardRunID is the run ID of the marker ReplaceDir leaves while it is replacing the surface
 // directory. It passes ValidID but is not a dump run ID (dump-<16 hex>) or a helper's.
-const guardRunID = "incomplete-write"
+const GuardRunID = "incomplete-write"
 
 // replaceHook, when set by a test, runs before each file ReplaceDir writes and may fail it.
 var replaceHook func(name string) error
@@ -339,10 +339,10 @@ func ReplaceDir(workdir, sub string, out map[string][]byte, runID string) ([]str
 
 	// Nothing has been deleted so far. From here a failure or a kill can leave a partial
 	// directory. In surface mode a guard marker, which no run's files can carry, is written
-	// first, so lock --update refuses the leftovers (the run ID differs); only the final marker
+	// first, so lock --update and audit refuse the leftovers; only the final marker
 	// replaces it. A crosscheck directory is never read by lock or audit, so it needs no guard.
 	if runID != "" {
-		if err := files.WriteAtomic(fa, "run.json", markerBytes(guardRunID), 0o644); err != nil {
+		if err := files.WriteAtomic(fa, "run.json", markerBytes(GuardRunID), 0o644); err != nil {
 			return nil, fmt.Errorf("write %s: %w", RunMarker, err)
 		}
 	}
@@ -370,6 +370,19 @@ func ReplaceDir(workdir, sub string, out map[string][]byte, runID string) ([]str
 		paths = append(paths, RunMarker)
 	}
 	return paths, nil
+}
+
+// ClearSurface removes the surface files of an earlier run and leaves the guard marker, which
+// lock --update and audit refuse, until a later run replaces it (cli#21). It refuses
+// what ReplaceDir refuses, with nothing deleted. Without a .fastassert directory it does nothing.
+func ClearSurface(workdir string) error {
+	fa, closeAll, err := openDirs(workdir, false, false)
+	closeAll()
+	if err != nil || fa == nil {
+		return err
+	}
+	_, err = ReplaceDir(workdir, "surface", nil, GuardRunID)
+	return err
 }
 
 // listOwned lists sd and returns the names ReplaceDir may delete: regular *.json files and
