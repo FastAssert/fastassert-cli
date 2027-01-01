@@ -482,3 +482,23 @@ func TestDropCutToken(t *testing.T) {
 		}
 	}
 }
+
+// HoldsMarker recognises what Mark leaves for every pattern, and nothing that merely looks close.
+func TestHoldsMarker(t *testing.T) {
+	for _, p := range prefixes {
+		if m := "x " + p + ellipsis + "sha256:" + rep("0f", 32) + " y"; !HoldsMarker(m) {
+			t.Errorf("HoldsMarker(%q) = false", m)
+		}
+	}
+	for _, tok := range []string{cat("gh", "p_", rep("a1B2", 9)), cat("SG", ".", rep("aB", 11), ".", rep("c", 43)), cat("AK", "IA", rep("Z7", 8))} {
+		if HoldsMarker(tok) || !HoldsMarker(Mark("key="+tok+",")) {
+			t.Errorf("a %s token: want its marker recognised, and only that", tok[:4])
+		}
+	}
+	for _, s := range []string{"", "sha256:" + rep("0f", 32), ellipsis + "sha256:" + rep("0f", 32), "ghp_" + ellipsis + "cut",
+		"ghp_" + ellipsis + "sha256:" + rep("0f", 31), "ghp_" + ellipsis + "sha256:" + rep("0F", 32), "ghp_...sha256:" + rep("0f", 32)} {
+		if HoldsMarker(s) {
+			t.Errorf("HoldsMarker(%q) = true", s)
+		}
+	}
+}

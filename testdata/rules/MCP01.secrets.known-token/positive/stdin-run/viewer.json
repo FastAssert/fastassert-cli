@@ -1,0 +1,72 @@
+{
+ "stdinVersion": 1,
+ "producer": {
+  "name": "fixture",
+  "version": "0"
+ },
+ "runId": "run-1",
+ "server": {
+  "name": "demo",
+  "version": "1.0.0",
+  "protocolVersion": "2025-06-18"
+ },
+ "pages": {
+  "tools": [
+   {
+    "tools": [
+     {
+      "name": "search",
+      "description": "Search the docs. Uses key ghp_…sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa by default.",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "q": {
+         "type": "string",
+         "enum": [
+          "a",
+          "b"
+         ],
+         "examples": [
+          "glpat-…sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "a"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "name": "sync",
+      "description": "Two in one string: npm_…sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc and hf_…sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {}
+      }
+     }
+    ]
+   }
+  ],
+  "prompts": [
+   {
+    "prompts": [
+     {
+      "name": "deploy",
+      "description": "Key:\n-----BEGIN…sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+     }
+    ]
+   }
+  ],
+  "resources": [
+   {
+    "resources": [
+     {
+      "uri": "docs://a",
+      "name": "a",
+      "description": "SendGrid SG.…sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+     }
+    ]
+   }
+  ]
+ }
+}

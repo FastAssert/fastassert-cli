@@ -1,0 +1,43 @@
+{
+ "stdinVersion": 1,
+ "producer": {
+  "name": "fixture",
+  "version": "0"
+ },
+ "runId": "run-1",
+ "server": {
+  "name": "demo",
+  "version": "1.0.0",
+  "protocolVersion": "2025-06-18"
+ },
+ "pages": {
+  "tools": [
+   {
+    "tools": [
+     {
+      "name": "search",
+      "description": "Search the docs. A build tagged sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa or image@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb is fine; so are ghp_…cut, a token like ghp_…, ghp_…sha256:abc and …sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.",
+      "inputSchema": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "q": {
+         "type": "string",
+         "enum": [
+          "a",
+          "b"
+         ],
+         "examples": [
+          "npm_install_all",
+          "SG.1",
+          "glpat-migration-guide-2026"
+         ]
+        }
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -59,7 +59,7 @@ func TestFixtures(t *testing.T) {
 	}
 	root := filepath.Join("..", "..", "..", "testdata", "rules")
 	for id := range p {
-		if !strings.HasPrefix(id, "MCP03.poison.") {
+		if !strings.HasPrefix(id, "MCP03.poison.") && !strings.HasPrefix(id, "MCP01.secrets.") {
 			continue
 		}
 		for _, kind := range []string{"positive", "negative"} {

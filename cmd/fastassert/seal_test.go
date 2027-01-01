@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/FastAssert/fastassert-cli/internal/surface"
 )
@@ -257,6 +258,49 @@ func TestDumpForwardedValueCutInDescription(t *testing.T) {
 		}
 		noPiece(t, errb, leakValue)
 		noOutput(t, dir)
+	}
+}
+
+// The whole of cli#19: a server that exposes known tokens. dump writes none of them, audit fails
+// with MCP01.secrets.known-token in every format, and no output holds a token.
+func TestKnownTokenEndToEnd(t *testing.T) {
+	const id = "MCP01.secrets.known-token"
+	dir := t.TempDir()
+	if code, _, errb := dumpIn(t, dir, pathEnv(nil), "--cmd", fakeCmd("planted")); code != 0 {
+		t.Fatalf("dump: exit %d stderr %q", code, errb)
+	}
+	noPlantedFiles(t, dir)
+	if code, _, errb := lockIn(t, dir, noEnv, "--update"); code != 0 {
+		t.Fatalf("lock: exit %d stderr %q", code, errb)
+	}
+	for _, args := range [][]string{nil, {"--all"}, {"-f", "json"}, {"-f", "sarif"}} {
+		code, out, errb := auditIn(t, dir, noEnv, args...)
+		if code != 1 || !strings.Contains(out, id) {
+			t.Errorf("audit %v: exit %d stderr %q, want %s", args, code, errb, id)
+		}
+		noPlanted(t, "audit stdout", out)
+		noPlanted(t, "audit stderr", errb)
+	}
+}
+
+// A placeholder in documentation is suppressed by location, or the rule is turned off.
+func TestKnownTokenSuppressedOrOff(t *testing.T) {
+	for what, cfg := range map[string]string{
+		"suppression": "suppressions:\n  - rule: MCP01.secrets.known-token\n    location: \"viewer/a#/description\"\n    reason: a placeholder\n    expires: " +
+			time.Now().AddDate(0, 0, 30).Format("2006-01-02") + "\n",
+		"override": "overrides:\n  - rule: MCP01.secrets.known-token\n    severity: \"off\"\n    reason: placeholders\n",
+	} {
+		dir := t.TempDir()
+		run := sf{role: "viewer", tools: []any{tool("a", "key "+ghToken)}}
+		seedLock(t, dir, run)
+		newRun(t, dir, run)
+		if code, out, errb := auditIn(t, dir, noEnv); code != 1 {
+			t.Errorf("%s: without it, exit %d stdout %q stderr %q, want 1", what, code, out, errb)
+		}
+		writeConfig(t, dir, "schemaVersion: 1\n"+cfg)
+		if code, out, errb := auditIn(t, dir, noEnv); code != 0 {
+			t.Errorf("%s: exit %d stdout %q stderr %q, want 0", what, code, out, errb)
+		}
 	}
 }
 

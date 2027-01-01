@@ -1,0 +1,7 @@
+[
+  {"id": "MCP01.secrets.known-token", "severity": "high", "file": "fastassert.lock", "line": 14, "pointer": "viewer/search#/description"},
+  {"id": "MCP01.secrets.known-token", "severity": "high", "file": "fastassert.lock", "line": 14, "pointer": "viewer/search#/inputSchema/properties/q/examples/0"},
+  {"id": "MCP01.secrets.known-token", "severity": "high", "file": "fastassert.lock", "line": 37, "pointer": "viewer/sync#/description"},
+  {"id": "MCP01.secrets.known-token", "severity": "high", "file": "fastassert.lock", "line": 50, "pointer": "viewer/prompts/deploy#/description"},
+  {"id": "MCP01.secrets.known-token", "severity": "high", "file": "fastassert.lock", "line": 58, "pointer": "viewer/resources/docs:~1~1a#/description"}
+]

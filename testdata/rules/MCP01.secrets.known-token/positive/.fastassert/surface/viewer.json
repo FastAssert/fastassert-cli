@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "method": "test",
+  "role": "viewer",
+  "view": "default",
+  "runId": "run-1",
+  "producer": {
+    "name": "fixture",
+    "version": "0"
+  },
+  "server": {
+    "name": "demo",
+    "protocolVersion": "2025-06-18",
+    "version": "1.0.0"
+  },
+  "tools": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "search",
+      "description": "Search the docs. Uses key ghp_…sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa by default.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "q": {
+            "enum": [
+              "a",
+              "b"
+            ],
+            "examples": [
+              "glpat-…sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "a"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "sync",
+      "description": "Two in one string: npm_…sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc and hf_…sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "deploy",
+      "description": "Key:\n-----BEGIN…sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    }
+  ],
+  "resources": [
+    {
+      "role": "viewer",
+      "view": "default",
+      "name": "a",
+      "uri": "docs://a",
+      "description": "SendGrid SG.…sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+  ],
+  "evidence": []
+}
