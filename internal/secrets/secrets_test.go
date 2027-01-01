@@ -87,6 +87,39 @@ func fixtures() []fixture {
 			cat("-----BEGIN ", "PUBLIC KEY-----"),
 			cat("-----BEGIN ", "CERTIFICATE-----"),
 		}},
+		{"npm-token", []string{
+			cat("np", "m_", alnum36),
+			cat("//registry/:_authToken=np", "m_", alnum36, "\n"),
+		}, []string{
+			cat("np", "m_", alnum36, "a"), // 37, too long
+			cat("np", "m_", rep("a1", 17)),
+			"npm_config_registry",
+		}},
+		// Newer GitLab tokens end in .<2 base36>.<9 base36>, an earlier form in .<9 base36>:
+		// handbook.gitlab.com, design documents, cells/routable_tokens.
+		{"gitlab-token", []string{
+			cat("gl", "pat-", rep("aB3_-", 4)),
+			cat("gl", "pat-", rep("aB3_", 7), ".01.", "0z1234567"),
+			cat("gl", "pat-", rep("aB3_", 7), ".", "0z1234567"),
+		}, []string{
+			cat("gl", "pat-", rep("aB3", 6)),            // 18, too short
+			cat("docs/gl", "pat-migration-guide-2026"),  // a slug: no upper-case letter
+			cat("gl", "pat-rotation-and-expiry-checks"), // the same, no digit either
+			cat("agl", "pat-", rep("aB3_-", 4)),         // inside a word
+		}},
+		{"huggingface-token", []string{
+			cat("h", "f_", rep("aBcDe", 6), "aBcD"),
+		}, []string{
+			cat("h", "f_", rep("aBcDe", 7)), // 35, too long
+			"hf_hub_download",
+		}},
+		{"sendgrid-key", []string{
+			cat("S", "G.", rep("aB", 11), ".", rep("c3", 21), "_"),
+		}, []string{
+			cat("S", "G.", rep("aB", 11), ".", rep("c3", 21)), // 42, too short
+			cat("S", "G.", rep("aB", 10), ".", rep("c3", 21), "_"),
+			cat("MS", "G.", rep("aB", 11), ".", rep("c3", 21), "_"), // inside a word
+		}},
 	}
 }
 

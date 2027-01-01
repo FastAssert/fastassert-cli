@@ -27,6 +27,10 @@ func plantedTokens() map[string]string {
 		"stripe":    "sk" + "_live_" + strings.Repeat("Xy9", 9),
 		"pem": "-----BEGIN RSA PRI" + "VATE KEY-----\nMIIE " + ghToken + " body\n-----END RSA PRI" +
 			"VATE KEY-----",
+		"npm":         "np" + "m_" + strings.Repeat("Ab3", 12),
+		"gitlab":      "gl" + "pat-" + strings.Repeat("Ab3_", 7) + ".01." + "0z1234567",
+		"huggingface": "h" + "f_" + strings.Repeat("Ab", 17),
+		"sendgrid":    "S" + "G." + strings.Repeat("Ab", 11) + "." + strings.Repeat("c3", 21) + "_",
 	}
 }
 
@@ -41,7 +45,7 @@ func padTo(n int, end string) string {
 func redactionRun() sf {
 	tok := plantedTokens()
 	var tools []any
-	for _, name := range []string{"anthropic", "aws", "github", "google", "openai", "pem", "slack", "stripe"} {
+	for _, name := range []string{"anthropic", "aws", "github", "gitlab", "google", "huggingface", "npm", "openai", "pem", "sendgrid", "slack", "stripe"} {
 		tools = append(tools, map[string]any{
 			"name":        "t_" + name,
 			"description": "uses " + tok[name] + " here",
