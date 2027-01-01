@@ -245,3 +245,16 @@ func TestErrorString(t *testing.T) {
 		t.Fatal(e.Error())
 	}
 }
+
+// A token across the 256-byte cut is no whole token any more, so the redaction of the printed
+// line cannot see it: cut drops its first part (cli#19). Text that was not cut is left alone.
+func TestCutDropsCutToken(t *testing.T) {
+	tok := "gh" + "p_" + strings.Repeat("a1B2", 9)
+	pad := strings.Repeat("x", 239) + " "
+	if got := cut(pad + tok); got != pad {
+		t.Errorf("cut = %q", got)
+	}
+	if short := "x " + tok; cut(short) != short {
+		t.Errorf("an uncut string changed: %q", cut(short))
+	}
+}

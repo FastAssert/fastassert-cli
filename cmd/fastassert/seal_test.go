@@ -222,6 +222,76 @@ func TestSealRefusalRedactsValues(t *testing.T) {
 	}
 }
 
+// A server error or an entry name longer than 256 bytes is cut before it is printed: a token
+// across the cut leaves no part behind.
+func TestCutServerTextHoldsNoToken(t *testing.T) {
+	pad := strings.Repeat("x", 239) + " "
+	_, _, stderr := runIn(t, t.TempDir(), env("r1", `{"prompts":[{"prompts":[{"name":"`+pad+ghToken+`","description":1}]}]}`), "--stdin", "--print")
+	_, _, rpc := dumpIn(t, t.TempDir(), pathEnv(nil), "--cmd", fakeCmd("plantederr", "239"))
+	for what, s := range map[string]string{"prompt name": stderr, "server error": rpc} {
+		if !strings.Contains(s, strings.Repeat("x", 200)) {
+			t.Fatalf("%s: not quoted: %q", what, s)
+		}
+		if strings.Contains(s, ghToken[:8]) {
+			t.Errorf("%s: stderr holds the start of the token: %q", what, s)
+		}
+	}
+}
+
+// A forwarded value across the 64 KiB description cut leaves its start in the file, where D13's
+// search for the whole value cannot find it; 4 bytes or more of it stop the run (as cutInKey).
+func TestDumpForwardedValueCutInDescription(t *testing.T) {
+	for _, tc := range []struct{ kept, code int }{{10, 4}, {4, 4}, {3, 0}} {
+		dir := t.TempDir()
+		writeConfig(t, dir, "schemaVersion: 1\nenv: [SERVICE_DSN]\n")
+		code, _, errb := dumpIn(t, dir, pathEnv(map[string]string{"SERVICE_DSN": leakValue}),
+			"--cmd", fakeCmd("longdesc", "SERVICE_DSN", strconv.Itoa(surface.MaxDescription-tc.kept)))
+		if code != tc.code {
+			t.Errorf("%d bytes kept: exit %d stderr %q, want %d", tc.kept, code, errb, tc.code)
+		}
+		if tc.code == 0 {
+			continue
+		}
+		if !strings.Contains(errb, "the value of SERVICE_DSN") || !strings.Contains(errb, `tool "leaky"`) {
+			t.Errorf("%d bytes kept: stderr %q, want the D13 refusal naming the tool", tc.kept, errb)
+		}
+		noPiece(t, errb, leakValue)
+		noOutput(t, dir)
+	}
+}
+
+// The same cut in every kind of entry: a resource's evidence is keyed by its URI, not its name.
+func TestForwardedValueCutInEveryKind(t *testing.T) {
+	d := strings.Repeat("x", surface.MaxDescription-10) + leakValue + " and more"
+	entry := func(list, key string) string {
+		b, err := json.Marshal(map[string]any{list: []any{map[string]any{"name": "n", key: "k://x", "description": d}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(b)
+	}
+	for what, c := range map[string]struct{ page, where string }{
+		"tool":     {`{"tools":[` + entry("tools", "title") + `]}`, `tool "n"`},
+		"prompt":   {`{"prompts":[` + entry("prompts", "title") + `]}`, `prompt "n"`},
+		"resource": {`{"resources":[` + entry("resources", "uri") + `]}`, `resource "k://x"`},
+		"template": {`{"resourceTemplates":[` + entry("resourceTemplates", "uriTemplate") + `]}`, `resource "k://x"`},
+	} {
+		var errb bytes.Buffer
+		e, code := decodeEnvelope([]byte(env("r1", c.page)), &errb)
+		if code != 0 {
+			t.Fatalf("%s: exit %d stderr %q", what, code, errb.String())
+		}
+		f, data, err := surface.BuildEncoded(surface.MethodTest, "default", surface.DefaultView, e.runID, e.producer, e.server, e.pages)
+		if err != nil {
+			t.Fatal(err)
+		}
+		name, where, ok := findForwarded(f, data, map[string]string{"SERVICE_DSN": leakValue})
+		if !ok || name != "SERVICE_DSN" || where != c.where {
+			t.Errorf("%s: %q, %q, %v, want %q", what, name, where, ok, c.where)
+		}
+	}
+}
+
 // One refusal line per token would let a server multiply its bytes into the CI log: a refusal
 // prints at most maxRefusals lines, each quoting a short key.
 func TestRefusalOutputIsBounded(t *testing.T) {
@@ -275,5 +345,45 @@ func TestSealDumpOverCap(t *testing.T) {
 	var errb bytes.Buffer
 	if data, code := sealDump(f, nil, &errb); code != 4 || data != nil || !strings.Contains(errb.String(), `role "default": `) {
 		t.Errorf("exit %d, %d bytes, stderr %q, want the cap refusal", code, len(data), errb.String())
+	}
+}
+
+// A description's line ends are normalised and its end trimmed before D13 reads it, so a value
+// with a last newline (a secret read from a file) or a CRLF is searched in that form too.
+func TestFindForwardedNormalisedValue(t *testing.T) {
+	long := strings.Repeat("x", surface.MaxDescription-10)
+	for _, tc := range []struct{ name, val, desc string }{
+		{"last newline, at the end", "tok-abcdef\n", "uses tok-abcdef\n"},
+		{"last newline, mid text", "tok-abcdef\n", "uses tok-abcdef here"},
+		{"CRLF", "ab\r\ncdefgh", "uses ab\r\ncdefgh here"},
+		{"CRLF, cut", "ab\r\ncdefgh-ijklmnop", long + "ab\r\ncdefgh-ijklmnop"},
+	} {
+		page, err := json.Marshal(map[string]any{"tools": []any{map[string]any{"name": "leaky", "description": tc.desc}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		f, data, err := surface.BuildEncoded(surface.MethodTest, "default", surface.DefaultView, "r1",
+			surface.Producer{Name: "t", Version: "1"}, nil, surface.Pages{Tools: []json.RawMessage{page}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		name, where, ok := findForwarded(f, data, map[string]string{"SERVICE_DSN": tc.val})
+		if !ok || name != "SERVICE_DSN" || where != `tool "leaky"` {
+			t.Errorf("%s: %q, %q, %v, want the D13 refusal", tc.name, name, where, ok)
+		}
+	}
+}
+
+// A refused key's pointer is JSON-pointer escaped, and the file drops a schema's root $id, so a
+// value there is seen only by the refusal: it is redacted in that form.
+func TestSealRefusalRedactsPointerForm(t *testing.T) {
+	const val = "postgres:/" + "/u:pw@h/db" // in two parts: gosec reads a whole one as a credential
+	f := &surface.File{Method: surface.MethodDump, Role: "default", View: surface.DefaultView, RunID: "r1",
+		Producer: surface.Producer{Name: "t", Version: "1"}, Prompts: []any{}, Resources: []any{},
+		Tools: []any{map[string]any{"name": "t", "inputSchema": map[string]any{"$id": map[string]any{val: map[string]any{ghToken: 1.0}}}}}}
+	var errb bytes.Buffer
+	if err := sealSurface(f, map[string]string{"SERVICE_DSN": val}, &errb); err == nil ||
+		!strings.Contains(errb.String(), "<redacted:SERVICE_DSN>") || strings.Contains(errb.String(), "pw@h") {
+		t.Errorf("err %v stderr %q, want the value redacted", err, errb.String())
 	}
 }

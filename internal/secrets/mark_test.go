@@ -464,3 +464,21 @@ func TestCutDottedToken(t *testing.T) {
 		}
 	}
 }
+
+// DropCutToken is for printed text a limit has cut: what may be the start of a token goes, the
+// rest stays as it was (so a forwarded value cut with it is still recognised), and nothing is
+// added.
+func TestDropCutToken(t *testing.T) {
+	for in, want := range map[string]string{
+		cat("text gh", "p_abc"):                 "text ",
+		cat("dsn://u:gh", "p_abc"):              "dsn://u:",
+		cat("text S", "G.", rep("aB", 11), "."): "text ",
+		"plain text":                            "plain text",
+		cat("xyzgh", "p_abc"):                   cat("xyzgh", "p_abc"),
+		"":                                      "",
+	} {
+		if got := DropCutToken(in); got != want {
+			t.Errorf("DropCutToken(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
