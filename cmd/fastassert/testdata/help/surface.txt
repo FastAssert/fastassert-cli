@@ -28,7 +28,7 @@ Exit codes:
      marker, or, with --write, a case-only name (a file in .fastassert/surface/
      in another letter case)
   3  bad page data, or an I/O error
-  4  a cap or an unsafe path
+  4  a cap, an unsafe path, or a known secret in a name or key
 
 Learn more:
   fastassert --help

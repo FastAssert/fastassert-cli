@@ -90,7 +90,10 @@ func TestLockMappedEvidenceKeyCutInToken(t *testing.T) {
 		{"prompt, whole OpenAI key in its name", promptsEnv(t, "r1", map[string]any{"name": cut, "description": long}), 4},
 	} {
 		dir := t.TempDir()
-		surfaceRun(t, dir, "r1", c.stdin)
+		if code, _, stderr := runIn(t, dir, c.stdin, "--stdin", "--write"); code != c.want { // cli#19: refused before it is written
+			t.Errorf("%s: surface exit %d stderr %q, want %d", c.what, code, stderr, c.want)
+		}
+		oldSurfaceRun(t, dir, "r1", c.stdin)
 		code, _, stderr := lockIn(t, dir, noEnv, "--update")
 		if code != c.want {
 			t.Errorf("%s: exit %d stderr %q, want %d", c.what, code, stderr, c.want)
@@ -102,7 +105,7 @@ func TestLockMappedEvidenceKeyCutInToken(t *testing.T) {
 }
 
 // TestCutTokenNotPrinted (cli#128 review): an evidence key cut inside a token is printed
-// with the cut token redacted: in surface's note and in audit's text, JSON and SARIF, for a tool,
+// with the cut token redacted in audit's text, JSON and SARIF, for a tool,
 // a prompt and a resource. Before the 189-byte cut such a key of 244 bytes was printed whole,
 // where Redact saw the whole token.
 func TestCutTokenNotPrinted(t *testing.T) {
@@ -122,9 +125,12 @@ func TestCutTokenNotPrinted(t *testing.T) {
 			t.Fatalf("%s: lock --update: exit %d stderr %q", c.what, code, stderr)
 		}
 		clearRun(t, dir)
-		_, _, note := runIn(t, dir, env("r2", c.pages), "--stdin", "--write")
-		writeMarker(t, dir, "r2")
-		out := map[string]string{"surface note": note}
+		code, _, refusal := runIn(t, dir, env("r2", c.pages), "--stdin", "--write") // cli#19: refused before it is written
+		if code != 4 {
+			t.Errorf("%s: surface exit %d stderr %q, want 4", c.what, code, refusal)
+		}
+		oldSurfaceRun(t, dir, "r2", env("r2", c.pages))
+		out := map[string]string{"surface refusal": refusal}
 		for _, f := range []string{"text", "json", "sarif"} {
 			_, stdout, stderr := auditIn(t, dir, noEnv, "-f", f)
 			out["audit "+f] = stdout + stderr
@@ -138,9 +144,6 @@ func TestCutTokenNotPrinted(t *testing.T) {
 			if strings.Contains(text, body[:20]) || strings.Contains(text, body[30:50]) {
 				t.Errorf("%s: %s prints the cut token:\n%s", c.what, where, text)
 			}
-		}
-		if !strings.Contains(note, "<redacted:cut>") {
-			t.Errorf("%s: surface note %q, want the cut token marked", c.what, note)
 		}
 	}
 }

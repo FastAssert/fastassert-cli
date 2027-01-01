@@ -58,8 +58,9 @@ Exit codes:
      a --base commit this clone does not hold
   4  refused: names that look sensitive without --allow-sensitive-env, CI
      without --base, --base all zeros, resolving to HEAD itself, or not an
-     ancestor of HEAD, a forwarded value in a surface, a cap or time budget, a
-     signal, a containment error, or an unsafe path
+     ancestor of HEAD, a forwarded value in a surface, a known secret in a name
+     or key, a cap or time budget, a signal, a containment error, or an unsafe
+     path
 
 Learn more:
   fastassert --help
