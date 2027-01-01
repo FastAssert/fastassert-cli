@@ -9,10 +9,11 @@ import (
 	"github.com/FastAssert/fastassert-cli/internal/lock"
 	"github.com/FastAssert/fastassert-cli/internal/report"
 	"github.com/FastAssert/fastassert-cli/internal/rules"
+	"github.com/FastAssert/fastassert-cli/internal/secrets"
 	"github.com/FastAssert/fastassert-cli/internal/surface"
 )
 
-// The rule IDs this family runs.
+// The rule IDs this package runs.
 const (
 	HiddenUnicode        = "MCP03.poison.hidden-unicode"
 	HiddenMarkup         = "MCP03.poison.hidden-markup"
@@ -20,10 +21,13 @@ const (
 	SensitivePath        = "MCP03.poison.sensitive-path"
 	ToolNameInvalid      = surface.RuleToolNameInvalid
 	DescriptionTruncated = surface.RuleDescriptionTruncated
+	// KnownToken is the secrets family's one rule (cli#19). It reads the marker redaction leaves,
+	// in the strings this package already walks.
+	KnownToken = "MCP01.secrets.known-token" //nolint:gosec // G101: a rule ID, not a credential
 )
 
 // textRules are the rules read from strings, in the order a capped entry reports them.
-var textRules = []string{HiddenUnicode, HiddenMarkup, SensitivePath, EncodedRun}
+var textRules = []string{KnownToken, HiddenUnicode, HiddenMarkup, SensitivePath, EncodedRun}
 
 // Bounds on what is emitted, as in the schema family: a small surface cannot amplify into a huge
 // report, and a capped rule keeps its highest severity.
@@ -144,8 +148,8 @@ func Check(in rules.Input, p rules.Pack) ([]report.Finding, error) {
 	return out, nil
 }
 
-// allRules is every rule of the family, in report order for capped findings.
-var allRules = []string{HiddenUnicode, HiddenMarkup, SensitivePath, EncodedRun, ToolNameInvalid, DescriptionTruncated}
+// allRules is every rule this package runs, in report order for capped findings.
+var allRules = []string{KnownToken, HiddenUnicode, HiddenMarkup, SensitivePath, EncodedRun, ToolNameInvalid, DescriptionTruncated}
 
 // fileCheck is the (role, view) allowance shared by every entry and the evidence of one file.
 type fileCheck struct {
@@ -245,6 +249,9 @@ func (ec *entryCheck) walk(v any, top bool) {
 
 // text runs the rules other than hidden Unicode on one string value.
 func (ec *entryCheck) text(s string) {
+	if secrets.HoldsMarker(s) {
+		ec.emit(KnownToken, ec.file.rs[KnownToken].Severity, "")
+	}
 	if d, ok := hiddenMarkup(s); ok {
 		ec.emit(HiddenMarkup, ec.file.rs[HiddenMarkup].Severity, d)
 	}

@@ -791,3 +791,45 @@ func TestEntryValuesMatchesWritten(t *testing.T) {
 		t.Errorf("EntryValues(decoded) = %d, want %d", got, written)
 	}
 }
+
+// Build normalises a description as the file holds it (cli#19), after the 64 KiB cut and its raw
+// digest: what reads the File before Encode, such as redaction, sees the bytes Decode gives back.
+func TestBuildNormalisesDescription(t *testing.T) {
+	long := strings.Repeat("ab\r\n", MaxDescription/4+10)
+	for _, d := range []string{"a\r\nb\rc \n", long} {
+		q, err := json.Marshal(d)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f, err := buildTools(toolsPage(`{"name":"t","description":` + string(q) + `}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := f.Tools[0].(map[string]any)["description"].(string)
+		if want := canon.NormalizeDescription(d[:min(len(d), MaxDescription)]); got != want {
+			t.Errorf("%d bytes in: description is %d bytes, want %d", len(d), len(got), len(want))
+		}
+		if ev := evidenceOf(f, RuleDescriptionTruncated); len(d) > MaxDescription && (len(ev) != 1 || ev[0].Digest != wantTextDigest(d)) {
+			t.Errorf("evidence %+v, want the digest of the description as sent", ev)
+		}
+		roundTrips(t, f)
+	}
+}
+
+// BuildSealed runs seal once, before the only Encode, and returns its error as it is.
+func TestBuildSealed(t *testing.T) {
+	pages := Pages{Tools: raws(toolsPage(tool("a")))}
+	calls := 0
+	f, data, err := BuildSealed(MethodTest, "viewer", "default", "run-1", testProducer, nil, pages, func(f *File) error {
+		calls++
+		f.Tools[0].(map[string]any)["description"] = "sealed"
+		return nil
+	})
+	if err != nil || calls != 1 || !bytes.Contains(data, []byte("sealed")) || !bytes.Equal(data, mustEncode(t, f)) {
+		t.Fatalf("err %v, %d calls, data %s", err, calls, data)
+	}
+	refuse := errors.New("no")
+	if f, data, err := BuildSealed(MethodTest, "viewer", "default", "run-1", testProducer, nil, pages, func(*File) error { return refuse }); !errors.Is(err, refuse) || f != nil || data != nil {
+		t.Fatalf("refused: %v, %v, %s", f, err, data)
+	}
+}

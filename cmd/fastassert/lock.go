@@ -176,7 +176,7 @@ func acceptRun(workdir string, cfg *config.Config, set *surface.Set, raw []byte,
 			return !slices.Contains(writing, r) && (old == nil || !slices.Contains(old.Roles, r))
 		})
 	}
-	if refused := checkSecrets(set, roles, stderr); refused {
+	if refused := checkSecrets(set, roles, nil, stderr); refused {
 		return 4
 	}
 	u, data, err := lock.Update(old, set, roles)
@@ -287,18 +287,68 @@ func chooseRoles(cfg *config.Config, old *lock.Lock, set *surface.Set) ([]string
 	return nil, fmt.Errorf("roles %s have no order: add roles: [lowest, \u2026, highest] to %s", strings.Join(quoted, ", "), config.FileName)
 }
 
+// errRefused says that a refusal has been printed: the command exits 4.
+var errRefused = errors.New("refused")
+
+// sealSurface redacts f in place before dump or surface writes or prints it (cli#19), and refuses
+// a known secret that redaction must not rewrite, as lock --update does. The server version, run
+// ID and producer reach only the surface file, so they are checked here. vals are dump's forwarded
+// values, redacted from a refusal.
+func sealSurface(f *surface.File, vals map[string]string, stderr io.Writer) error {
+	set, err := surface.Merge([]*surface.File{f})
+	if err != nil {
+		return err
+	}
+	if _, err := report.RedactRun(set); err != nil {
+		return err
+	}
+	refused := checkSecrets(set, nil, vals, stderr)
+	header := [][2]string{{"run ID", f.RunID}, {"producer name", f.Producer.Name}, {"producer version", f.Producer.Version}}
+	if f.Server != nil {
+		header = append(header, [2]string{"server version", f.Server.Version})
+	}
+	for _, h := range header {
+		if p, ok := secrets.Holds(h[1]); ok {
+			refused = true
+			say(stderr, "the %s holds a known secret (%s); "+msgNoOverride, h[0], p)
+		}
+	}
+	if refused {
+		return errRefused
+	}
+	return nil
+}
+
+const msgNoOverride = "refusing to write it (no override)"
+
+// A refusal prints at most maxRefusals lines, and quotes at most maxQuoted runes of a key or
+// pointer: a line per token, each with its entry's whole key, would multiply a server's bytes into
+// the CI log (cli#19).
+const (
+	maxRefusals = 20
+	maxQuoted   = 256
+)
+
 // checkSecrets looks for known secrets (L16) in everything that reaches the lockfile: the
 // server name and protocol versions, the declared roles, role and view names, evidence keys,
 // and every key and value of every entry. An evidence key cut inside what may be a token is
 // refused too (cutInSecret). It prints each refusal, naming where it is and the pattern, never
-// the value, and reports whether anything was refused. Nothing has an override: values were
+// the value, and reports whether anything was refused. vals, dump's forwarded values, are redacted
+// from what it quotes. Nothing has an override: values were
 // redacted by readRun (cli#39), so what is left is identity (a name or key) that redaction must
 // not rewrite.
-func checkSecrets(set *surface.Set, roles []string, stderr io.Writer) bool {
-	refused := false
+func checkSecrets(set *surface.Set, roles []string, vals map[string]string, stderr io.Writer) bool {
+	refusals := 0
 	noOverride := func(format string, a ...any) {
-		refused = true
-		say(stderr, format+"; refusing to write it to fastassert.lock (no override)", a...)
+		if refusals++; refusals > maxRefusals {
+			return
+		}
+		for i, v := range a { // before it is cut and %q escapes it, and the line again after
+			if s, ok := v.(string); ok {
+				a[i] = cutRunes(secrets.Redact(secrets.RedactValues(s, vals)), maxQuoted)
+			}
+		}
+		say(stderr, "%s; "+msgNoOverride, secrets.RedactValues(fmt.Sprintf(format, a...), vals))
 	}
 	inRun := map[string]bool{}
 	for _, f := range set.Files {
@@ -371,7 +421,10 @@ func checkSecrets(set *surface.Set, roles []string, stderr io.Writer) bool {
 			}
 		}
 	}
-	return refused
+	if refusals > maxRefusals {
+		say(stderr, "known secrets not listed here: %d", refusals-maxRefusals)
+	}
+	return refusals > 0
 }
 
 // printSummary prints one line per change kind with its count, in name order, or a line saying

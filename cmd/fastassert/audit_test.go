@@ -417,12 +417,13 @@ func TestAuditOutputEscaped(t *testing.T) {
 	}
 }
 
-// TestAuditWriteRedactsSecret: audit's write-first path writes a redacted lockfile (cli#39).
+// TestAuditWriteRedactsSecret: audit's write-first path writes a redacted lockfile (cli#39) and
+// reports the token (cli#19).
 func TestAuditWriteRedactsSecret(t *testing.T) {
 	dir := t.TempDir()
 	newRun(t, dir, sf{role: "viewer", tools: []any{tool("a", "key "+ghToken)}})
 	code, stdout, stderr := auditIn(t, dir, noEnv)
-	if code != 0 {
+	if code != 1 || !strings.Contains(stdout, "\nHIGH: 1 failing (failOn high)\n  MCP01.secrets.known-token: ") {
 		t.Fatalf("exit %d stdout %q stderr %q", code, stdout, stderr)
 	}
 	if b := readFile(t, lockPath(dir)); strings.Contains(b, ghToken) || !strings.Contains(b, "key ghp_\u2026sha256:") {

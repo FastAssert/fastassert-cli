@@ -97,20 +97,20 @@ func TestLockRedactsPEM(t *testing.T) {
 	}
 }
 
-// surface --stdin prints evidence keys; a token in one (an invalid tool name) is redacted.
+// surface --stdin refuses a token in an evidence key (an invalid tool name) without printing it:
+// the key is the only copy of the name, so it cannot be redacted (cli#19).
 func TestSurfaceRedactsEvidenceKey(t *testing.T) {
 	for _, pre := range leadRunes {
 		t.Run(fmt.Sprintf("%U", []rune(pre)[0]), func(t *testing.T) {
 			name := jsonString("bad" + pre + ghToken)
 			pages := `{"tools":[{"tools":[{"name":"` + name + `"}]}]}`
 			code, stdout, stderr := runIn(t, t.TempDir(), env("r1", pages), "--stdin", "--print")
-			if code != 0 || !strings.Contains(stderr, "MCP03.poison.tool-name-invalid") {
-				t.Fatalf("exit %d stderr %q", code, stderr)
+			if code != 4 || stdout != "" || !strings.Contains(stderr, "MCP03.poison.tool-name-invalid") {
+				t.Fatalf("exit %d stdout %q stderr %q", code, stdout, stderr)
 			}
-			if strings.Contains(stderr, ghToken) || !strings.Contains(stderr, "<redacted:github-token>") {
+			if strings.Contains(stderr, ghToken) || !strings.Contains(stderr, "(github-token)") {
 				t.Errorf("stderr = %q", stderr)
 			}
-			_ = stdout // the surface file itself is the command's data and keeps the key
 		})
 	}
 }

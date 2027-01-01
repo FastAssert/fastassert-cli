@@ -37,6 +37,9 @@ type pattern struct {
 	// hints are literals of which every token of the pattern contains at least one; a string
 	// with none of them is not scanned (a 32 MiB surface is mostly text that holds no key).
 	hints []string
+	// upper: the token must hold an upper-case letter, so a lower-case slug that starts like one
+	// ("glpat-migration-guide-2026") is not a token. About 1 in 33,000 random 20-character tokens has none.
+	upper bool
 }
 
 // Leading boundary: the token does not continue a word, so "agh" + "p_..." is not a token. It
@@ -81,7 +84,12 @@ const (
 
 func token(name, tok string, hints []string, trail bool) pattern {
 	raw := regexp.MustCompile(lead + "(" + tok + ")")
-	return pattern{name, raw, raw, regexp.MustCompile(printLead + "(" + tok + ")"), trail, hints}
+	return pattern{name, raw, raw, regexp.MustCompile(printLead + "(" + tok + ")"), trail, hints, false}
+}
+
+func withUpper(p pattern) pattern {
+	p.upper = true
+	return p
 }
 
 // patterns is the closed list, checked in order; the first that matches names the string.
@@ -98,7 +106,11 @@ var patterns = []pattern{
 	token("stripe-live-key", `(?:sk|rk)_live_[0-9A-Za-z]{24,}`, []string{"_live_"}, false),
 	// Find reports the header; Redact removes the header through the END line (raw or with
 	// escaped newlines), or to the end of the text when there is none.
-	{"private-key", regexp.MustCompile("(" + pemBegin + ")"), pemSpan, pemSpan, false, []string{"-----BEGIN "}},
+	{"private-key", regexp.MustCompile("(" + pemBegin + ")"), pemSpan, pemSpan, false, []string{"-----BEGIN "}, false},
+	token("npm-token", `npm_[A-Za-z0-9]{36}`, []string{"npm_"}, true),
+	withUpper(token("gitlab-token", `glpat-[A-Za-z0-9_-]{20,}(?:(?:\.[0-9a-z]{2})?\.[0-9a-z]{9})?`, []string{"glpat-"}, false)),
+	token("huggingface-token", `hf_[A-Za-z0-9]{34}`, []string{"hf_"}, true),
+	token("sendgrid-key", `SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}`, []string{"SG."}, false),
 }
 
 // pemSpan spans a PEM private key from its header through the END line (raw or with escaped
@@ -117,8 +129,9 @@ func isAlnum(c byte) bool {
 	return c >= '0' && c <= '9' || c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z'
 }
 
-// spans returns the [start, end) offsets in s of re's tokens (submatch 1) that count: not allow-listed and,
-// for a trail pattern, not followed by a letter or digit. One pass, linear in len(s).
+// spans returns the [start, end) offsets in s of re's tokens (submatch 1) that count: not allow-listed,
+// for a trail pattern not followed by a letter or digit, and for an upper pattern holding an
+// upper-case letter. One pass, linear in len(s).
 func (p pattern) spans(re *regexp.Regexp, s string) [][2]int {
 	for _, h := range p.hints {
 		if strings.Contains(s, h) {
@@ -136,7 +149,7 @@ func (p pattern) scan(re *regexp.Regexp, s string) [][2]int {
 		if p.trail && end < len(s) && isAlnum(s[end]) {
 			continue
 		}
-		if allowed[s[start:end]] {
+		if allowed[s[start:end]] || p.upper && !strings.ContainsAny(s[start:end], "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
 			continue
 		}
 		out = append(out, [2]int{start, end})
@@ -212,7 +225,14 @@ func redactCutKeys(s string) string {
 var prefixes = [...]string{
 	"ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_", "sk-", "sk-ant-", "xox",
 	"AKIA", "ASIA", "AIza", "sk_live_", "rk_live_", "-----BEGIN",
+	"npm_", "glpat-", "hf_", "SG.",
 }
+
+// dottedPrefixes are the prefixes of the tokens that hold dots, and maxDots the most dots one has:
+// glpat-<payload>.<version>.<check> and SG.<id>.<secret>.
+var dottedPrefixes = [...]string{"glpat-", "SG."}
+
+const maxDots = 2
 
 // prefixWindow is longer than every fixed-length token (a fine-grained GitHub token is 93
 // bytes), so a token of fixed length that starts before it is whole and Holds sees it.
@@ -272,6 +292,16 @@ func HoldsPrefix(s string) bool {
 func EndsInCutToken(s string) bool {
 	_, ok := tailSpan(s)
 	return ok
+}
+
+// DropCutToken returns s, text a length limit has cut, without the start of a token at its end
+// (tailSpan): the rest of that token is gone, so Redact cannot recognise it in printed text. It
+// adds nothing, so RedactValues still finds a forwarded value the limit cut.
+func DropCutToken(s string) string {
+	if at, ok := tailSpan(s); ok {
+		return s[:at]
+	}
+	return s
 }
 
 // Find walks v (as decoded by encoding/json or canon: maps, slices, strings, numbers, bools,

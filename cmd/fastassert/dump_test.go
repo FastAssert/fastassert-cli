@@ -72,6 +72,10 @@ func fakeToolJSON(name, desc string) string {
 //   - halfpage [NAME]: one tool whose inputSchema holds just over half the value cap;
 //   - bigstrings [NAME]: one tool whose inputSchema holds 12 strings of 1 MiB; in both, role
 //     "leak" (FASTASSERT_ROLE) also lists a tool "leaky" whose description holds NAME's value;
+//   - planted: the redaction golden's tools, one per known token pattern;
+//   - plantederr PAD: tools/list answers an error whose message is PAD "x"s, a space and a token;
+//   - longdesc NAME PAD: a tool whose description is PAD "x"s, NAME's value and more text;
+//   - plantedkey: a tool whose inputSchema has a property named like a token;
 //   - slowlist: answers the handshake, never tools/list;
 //   - slow [PIDFILE]: never answers; writes its pid and a sleeping child's pid to PIDFILE.
 //
@@ -145,6 +149,19 @@ func fakeMCP(mode string, args []string) int {
 		if os.Getenv("FASTASSERT_ROLE") == "leak" {
 			tools = append(tools, fakeToolJSON("leaky", "Calls the API with "+os.Getenv(arg(0))+"."))
 		}
+	case "planted":
+		for _, tl := range redactionRun().tools {
+			b, _ := json.Marshal(tl)
+			tools = append(tools, string(b))
+		}
+	case "plantederr":
+		n, _ := strconv.Atoi(arg(0))
+		rpcErr = strings.Repeat("x", n) + " " + ghToken
+	case "longdesc":
+		n, _ := strconv.Atoi(arg(1))
+		tools = []string{fakeToolJSON("leaky", strings.Repeat("x", n)+os.Getenv(arg(0))+" and more")}
+	case "plantedkey":
+		tools = []string{`{"name":"t","inputSchema":{"type":"object","properties":{"` + ghToken + `":{}}}}`}
 	case "slowlist":
 		answerList = false
 	case "slow":

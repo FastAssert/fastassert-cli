@@ -44,6 +44,13 @@ func TestRedactValues(t *testing.T) {
 		{"cut fragment before a mapped key's hash", "pad abcd…" + hex64, "pad <redacted:A>…" + hex64, map[string]string{"A": "abcdefghij"}},
 		{"cut fragment before an escaped mapped key's hash", `"pad abcd` + escEllipsis + hex64 + `"`, `"pad <redacted:A>` + escEllipsis + hex64 + `"`, map[string]string{"A": "abcdefghij"}},
 		{"fragment before an ellipsis with no hash is left", "pad abcd…more", "pad abcd…more", map[string]string{"A": "abcdefghij"}},
+		// cli#19: a refusal quotes a JSON pointer, where "~" and "/" are escaped.
+		{"JSON pointer form", "in /a/p:~1~1u:p~0w@h~1db/b", "in /a/<redacted:A>/b", map[string]string{"A": "p://u:p~w@h/db"}},
+		{"%q of the JSON pointer form", `"/a~1b\"c/d"`, `"/<redacted:A>/d"`, map[string]string{"A": `a/b"c`}},
+		// cli#19: a secret often holds its file's last newline, which the text around it may not.
+		{"value without its last newline", "bad key abcd1234, sorry", "bad key <redacted:A>, sorry", map[string]string{"A": "abcd1234\n"}},
+		{"value with its line ends normalised", "k=ab\ncd1234;", "k=<redacted:A>;", map[string]string{"A": "ab\r\ncd1234"}},
+		{"trimmed value under 4 bytes is left", "abc and", "abc and", map[string]string{"A": "abc\n\n"}},
 		{"fragment before a short hash is left", "pad abcd…" + hex64[:63], "pad abcd…" + hex64[:63], map[string]string{"A": "abcdefghij"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

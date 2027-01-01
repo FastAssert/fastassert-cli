@@ -27,6 +27,10 @@ func plantedTokens() map[string]string {
 		"stripe":    "sk" + "_live_" + strings.Repeat("Xy9", 9),
 		"pem": "-----BEGIN RSA PRI" + "VATE KEY-----\nMIIE " + ghToken + " body\n-----END RSA PRI" +
 			"VATE KEY-----",
+		"npm":         "np" + "m_" + strings.Repeat("Ab3", 12),
+		"gitlab":      "gl" + "pat-" + strings.Repeat("Ab3_", 7) + ".01." + "0z1234567",
+		"huggingface": "h" + "f_" + strings.Repeat("Ab", 17),
+		"sendgrid":    "S" + "G." + strings.Repeat("Ab", 11) + "." + strings.Repeat("c3", 21) + "_",
 	}
 }
 
@@ -41,7 +45,7 @@ func padTo(n int, end string) string {
 func redactionRun() sf {
 	tok := plantedTokens()
 	var tools []any
-	for _, name := range []string{"anthropic", "aws", "github", "google", "openai", "pem", "slack", "stripe"} {
+	for _, name := range []string{"anthropic", "aws", "github", "gitlab", "google", "huggingface", "npm", "openai", "pem", "sendgrid", "slack", "stripe"} {
 		tools = append(tools, map[string]any{
 			"name":        "t_" + name,
 			"description": "uses " + tok[name] + " here",
@@ -113,20 +117,22 @@ func TestLockUpdateRedactsValue(t *testing.T) {
 	}
 }
 
+// The lockfile of a run with known tokens matches that run, and each token is a HIGH finding.
 func TestAuditAfterRedactedLockIsClean(t *testing.T) {
 	dir := t.TempDir()
 	seedLock(t, dir, redactionRun())
 	newRun(t, dir, redactionRun())
 	code, stdout, stderr := auditIn(t, dir, noEnv)
 	// The lockfile matches: no false change. The two cut descriptions (t_cut, t_over) are HIGH
-	// MCP03.poison.description-truncated findings (cli#56, spec), so the exit is 1; no other
-	// poison rule fires on the redaction markers.
+	// MCP03.poison.description-truncated findings (cli#56, spec), and each marker is a HIGH
+	// MCP01.secrets.known-token finding (cli#19), 24 strings; no other rule fires on the markers.
 	if statusLine(stdout) != "fastassert.lock: match" || strings.Contains(stdout, "changed ") || strings.Contains(stdout, "evidence ") {
 		t.Errorf("exit %d stdout %q stderr %q", code, stdout, stderr)
 	}
-	if code != 1 || strings.Count(stdout, "MCP03.poison.") != 1 || !strings.Contains(stdout, "\nHIGH: 2 failing (failOn high)\n  MCP03.poison.description-truncated: ") ||
+	if code != 1 || !strings.Contains(stdout, "\nHIGH: 26 failing (failOn high)\n") || strings.Count(stdout, "MCP03.poison.") != 1 || !strings.Contains(stdout, "\n  MCP03.poison.description-truncated: ") ||
+		!strings.Contains(stdout, "\n  MCP01.secrets.known-token: ") || strings.Count(stdout, "\n  MCP") != 2 ||
 		!locLine(stdout, "t_cut", "", "viewer/t_cut#/description", false) || !locLine(stdout, "t_over", "", "viewer/t_over#/description", false) {
-		t.Errorf("exit %d stdout %q, want only the two description-truncated findings", code, stdout)
+		t.Errorf("exit %d stdout %q, want the two description-truncated findings and known-token only", code, stdout)
 	}
 }
 

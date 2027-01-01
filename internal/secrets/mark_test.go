@@ -40,6 +40,10 @@ func TestMarkEachPattern(t *testing.T) {
 		"google-api-key":    {"AIza"},
 		"stripe-live-key":   {"sk_live_", "rk_live_"},
 		"private-key":       {"-----BEGIN"},
+		"npm-token":         {"npm_"},
+		"gitlab-token":      {"glpat-"},
+		"huggingface-token": {"hf_"},
+		"sendgrid-key":      {"SG."},
 	}
 	for _, f := range fixtures() {
 		for _, s := range f.pos {
@@ -419,6 +423,82 @@ func TestAtPrintBoundaryMatchesPattern(t *testing.T) {
 		want := i == 0 || printBoundaryEnd.MatchString(s[max(0, i-maxBoundary):i])
 		if got := atPrintBoundary(s, i); got != want {
 			t.Errorf("atPrintBoundary(%q, %d) = %v, want %v", s, i, got, want)
+		}
+	}
+}
+
+// A token hides its dotted tail too, and the hash covers all of it.
+func TestMarkDottedGitLabToken(t *testing.T) {
+	for _, tail := range []string{"", ".01.0z1234567", ".0z1234567"} {
+		tok := cat("gl", "pat-", rep("aB3_", 7), tail)
+		if got, want := Mark("x "+tok+" y"), "x glpat-"+ellipsis+"sha256:"+hashHex(tok)+" y"; got != want {
+			t.Errorf("Mark(%q) = %q, want %q", tok, got, want)
+		}
+	}
+}
+
+// TestCutDottedToken: a dot is no token byte, yet SendGrid and GitLab tokens hold dots, so a cut
+// anywhere in one must still hide it: in a cut value (MarkCut), in an evidence key that is refused
+// (EndsInCutToken) and in one that is printed (Redact).
+func TestCutDottedToken(t *testing.T) {
+	sg := cat("S", "G.", rep("aB", 11), ".", rep("c3", 21), "_")
+	gl := cat("gl", "pat-", rep("aB3_", 7), ".01.", "0z1234567")
+	for _, c := range []struct{ tok, prefix string }{{sg, "SG."}, {gl, "glpat-"}} {
+		for n := len(c.prefix); n < len(c.tok); n++ {
+			s := "see " + c.tok[:n]
+			if got, want := MarkCut(s, true), "see "+c.prefix+ellipsis+"cut"; got != want {
+				t.Errorf("MarkCut(%q) = %q, want %q", s, got, want)
+			}
+			if !EndsInCutToken(s) {
+				t.Errorf("EndsInCutToken(%q) = false", s)
+			}
+			key := s + ellipsis + hashHex("k")
+			if got := Redact(key); got != "see <redacted:cut>"+ellipsis+hashHex("k") {
+				t.Errorf("Redact(%q) = %q", key, got)
+			}
+		}
+	}
+	for _, s := range []string{"see foo.bar.baz", cat("MS", "G.ab"), cat("x agl", "pat-ab.01."), cat("S", "G.a.b.c.d"), cat("S", "G. ab")} {
+		if EndsInCutToken(s) {
+			t.Errorf("EndsInCutToken(%q) = true", s)
+		}
+	}
+}
+
+// DropCutToken is for printed text a limit has cut: what may be the start of a token goes, the
+// rest stays as it was (so a forwarded value cut with it is still recognised), and nothing is
+// added.
+func TestDropCutToken(t *testing.T) {
+	for in, want := range map[string]string{
+		cat("text gh", "p_abc"):                 "text ",
+		cat("dsn://u:gh", "p_abc"):              "dsn://u:",
+		cat("text S", "G.", rep("aB", 11), "."): "text ",
+		"plain text":                            "plain text",
+		cat("xyzgh", "p_abc"):                   cat("xyzgh", "p_abc"),
+		"":                                      "",
+	} {
+		if got := DropCutToken(in); got != want {
+			t.Errorf("DropCutToken(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+// HoldsMarker recognises what Mark leaves for every pattern, and nothing that merely looks close.
+func TestHoldsMarker(t *testing.T) {
+	for _, p := range prefixes {
+		if m := "x " + p + ellipsis + "sha256:" + rep("0f", 32) + " y"; !HoldsMarker(m) {
+			t.Errorf("HoldsMarker(%q) = false", m)
+		}
+	}
+	for _, tok := range []string{cat("gh", "p_", rep("a1B2", 9)), cat("SG", ".", rep("aB", 11), ".", rep("c", 43)), cat("AK", "IA", rep("Z7", 8))} {
+		if HoldsMarker(tok) || !HoldsMarker(Mark("key="+tok+",")) {
+			t.Errorf("a %s token: want its marker recognised, and only that", tok[:4])
+		}
+	}
+	for _, s := range []string{"", "sha256:" + rep("0f", 32), ellipsis + "sha256:" + rep("0f", 32), "ghp_" + ellipsis + "cut",
+		"ghp_" + ellipsis + "sha256:" + rep("0f", 31), "ghp_" + ellipsis + "sha256:" + rep("0F", 32), "ghp_...sha256:" + rep("0f", 32)} {
+		if HoldsMarker(s) {
+			t.Errorf("HoldsMarker(%q) = true", s)
 		}
 	}
 }

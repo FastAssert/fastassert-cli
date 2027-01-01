@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/FastAssert/fastassert-cli/internal/canon"
 	"github.com/FastAssert/fastassert-cli/internal/surface"
@@ -369,4 +370,87 @@ func TestRedactRunLongKey(t *testing.T) {
 	if err := surface.Validate(out.Files[0]); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// sealTwice builds one tool with description d, redacted before it is written (cli#19), and reads
+// it back as lock and audit do: the file decodes, a second redaction changes nothing, and the
+// result is what redacting the unsealed file gives. It returns the sealed bytes.
+func sealTwice(t *testing.T, d string) string {
+	t.Helper()
+	page, err := json.Marshal(map[string]any{"tools": []any{map[string]any{"name": "t", "description": d}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	build := func(seal func(*surface.File) error) []byte {
+		_, data, err := surface.BuildSealed(surface.MethodTest, "viewer", surface.DefaultView, "r1",
+			surface.Producer{Name: "test", Version: "1"}, nil, surface.Pages{Tools: []json.RawMessage{page}}, seal)
+		if err != nil {
+			t.Fatalf("%d bytes, end %q: %v", len(d), d[max(0, len(d)-40):], err)
+		}
+		return data
+	}
+	reread := func(data []byte) string {
+		f, err := surface.Decode(data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		mustRedact(t, runOf(f))
+		out, err := surface.Encode(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(out)
+	}
+	sealed := build(func(f *surface.File) error { _, err := RedactRun(runOf(f)); return err })
+	if reread(sealed) != string(sealed) {
+		t.Fatalf("%d bytes, end %q: a second redaction changed the file", len(d), d[max(0, len(d)-40):])
+	}
+	if reread(build(nil)) != string(sealed) {
+		t.Fatalf("%d bytes, end %q: sealing and redacting later differ", len(d), d[max(0, len(d)-40):])
+	}
+	return string(sealed)
+}
+
+// A chain of cut words at the limit takes five passes: the marker grows the text over the limit,
+// two cut words are dropped to make room, the third is marked, and the last pass changes nothing.
+func fivePasses() string {
+	return ghp() + strings.Repeat("a", 65445) + " xox xox xox xox!"
+}
+
+func crlfPEM() string {
+	return "-----BEGIN PRI" + "VATE KEY-----\r\nMIIE\r\n-----END PRI" + "VATE KEY-----"
+}
+
+func TestRedactRunTwice(t *testing.T) {
+	for name, d := range map[string]string{
+		"plain":       "uses " + ghp() + " here",
+		"crlf":        "a\r\n" + crlfPEM() + "\r\nb \r\n",
+		"five passes": fivePasses(),
+		"crlf at cap": strings.Repeat("ab\r\n", 1000) + crlfPEM() + strings.Repeat("b ", 30700) + ghp(),
+		"over cap":    strings.Repeat("ab\r\n", 20000),
+	} {
+		t.Run(name, func(t *testing.T) {
+			if out := sealTwice(t, d); strings.Contains(out, ghp()) || strings.Contains(out, "MIIE") {
+				t.Error("the sealed file holds a token")
+			}
+		})
+	}
+}
+
+// FuzzRedactRunTwice puts head and tail around filler, so the text ends near the 64 KiB limit, on
+// either side of it: past it, Build cuts the tail first.
+func FuzzRedactRunTwice(f *testing.F) {
+	sg := "S" + "G." + strings.Repeat("aB", 11) + "."
+	f.Add(ghp(), " xox xox xox xox!", int8(20))
+	f.Add(ghp()+" "+awsKey(), " "+sg, int8(0))
+	f.Add(crlfPEM(), "\r\n hf_ sk- SG.", int8(3))
+	f.Add("", " "+ghp()+" gl"+"pat-", int8(90))
+	f.Add("", strings.Repeat(" "+awsKey(), 3), int8(1))
+	f.Add(crlfPEM()+"\r\n", " "+ghp()+" "+sg+strings.Repeat("c", 43), int8(-40))
+	f.Fuzz(func(t *testing.T, head, tail string, under int8) {
+		if !utf8.ValidString(head) || !utf8.ValidString(tail) || len(head)+len(tail) > 4096 {
+			return
+		}
+		sealTwice(t, head+strings.Repeat("a ", (surface.MaxDescription-int(under)-len(head)-len(tail))/2)+tail)
+	})
 }

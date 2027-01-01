@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 	"testing/fstest"
+
+	"github.com/FastAssert/fastassert-cli/internal/config"
 )
 
 func TestCoreLoads(t *testing.T) {
@@ -18,6 +20,7 @@ func TestCoreLoads(t *testing.T) {
 	}
 	slices.Sort(ids)
 	want := []string{
+		"MCP01.secrets.known-token",
 		"MCP02.roles.destructive-visible-low", "MCP02.roles.gained-visibility", "MCP02.roles.role-removed",
 		"MCP02.schema.additional-properties", "MCP02.schema.not-analyzable", "MCP02.schema.path-unbounded",
 		"MCP02.schema.unconstrained-string", "MCP02.schema.url-unbounded", "MCP02.schema.widened",
@@ -414,5 +417,23 @@ func TestTokenCheckByDefault(t *testing.T) {
 	}
 	if len(tokenExempt) != 2 || tokenExempt["SURFACE.progressive-discovery"] == "" || tokenExempt["MCP03.poison.sensitive-path"] == "" {
 		t.Errorf("tokenExempt = %v", tokenExempt)
+	}
+}
+
+// TestCoreLoadsSecretsFamily (cli#19): a known token is HIGH, and an override may cap it or turn
+// it off, since a placeholder in documentation is a legitimate case.
+func TestCoreLoadsSecretsFamily(t *testing.T) {
+	p, err := Core()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const id = "MCP01.secrets.known-token"
+	r, ok := p[id]
+	if !ok || r.Severity != High || r.Family != "secrets" || r.ID != id || r.OWASP != "MCP01:2025" ||
+		r.Ref != "https://owasp.org/www-project-mcp-top-10/" || r.Message == "" || r.Fix == "" || len(r.Params) != 0 {
+		t.Errorf("%s = %+v", id, r)
+	}
+	if failClosed[id] || !config.Suppressible(id) {
+		t.Errorf("%s must be suppressible and open to overrides", id)
 	}
 }

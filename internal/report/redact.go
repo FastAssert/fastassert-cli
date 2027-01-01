@@ -8,7 +8,11 @@ import (
 	"github.com/FastAssert/fastassert-cli/internal/surface"
 )
 
-// RedactRun is the redaction pass (spec: before lock --update writes and before any report). It
+// maxRedactPasses bounds redactDescription. The most any text is known to need is five.
+const maxRedactPasses = 6
+
+// RedactRun is the redaction pass (spec: before a surface file is written, before lock --update
+// writes and before any report). It
 // redacts set in place and returns it: every string value of every tool, prompt and resource holds no
 // known secret: each is replaced by <prefix>…sha256:<hex> (secrets.Mark), so a hidden value
 // still diffs when it changes. Identity is left alone and refused later if it holds a secret:
@@ -17,8 +21,9 @@ import (
 //
 // A description that surface.Build cut (long enough, or with Build's truncation record) has
 // its cut tail marked <prefix>…cut, and a marked description is kept within
-// surface.MaxDescription. Whenever
-// either happens, a description-truncated record with the digest of the raw description is
+// surface.MaxDescription. Both are repeated until nothing changes, so redacting a redacted file
+// gives the same file: surface files are redacted before they are written and again when they are
+// read (cli#19). Whenever either happens, a description-truncated record with the digest of the raw description is
 // added, so the hidden part still diffs. An entry with an empty key cannot carry that record
 // and is refused.
 //
@@ -98,22 +103,42 @@ func redactEntry(kind string, raw any, buildCut map[[2]string]bool, added *[]sur
 			if old := surface.LegacyEvidenceKey(key); !buildCut[[2]string{kind, evKey}] && buildCut[[2]string{kind, old}] {
 				evKey = old
 			}
-			cut := len(d) >= surface.MaxDescription-3 || // Build cuts on a rune boundary, ≤3 bytes short
-				buildCut[[2]string{kind, evKey}]
-			marked, tail, truncated := secrets.MarkLimit(d, cut, surface.MaxDescription)
-			if tail || truncated {
+			marked, cut, err := redactDescription(d, buildCut[[2]string{kind, evKey}])
+			if err != nil {
+				return nil, err
+			}
+			if cut {
 				if key == "" {
 					return nil, fmt.Errorf("%s entry with an empty key has a description cut by redaction", kind)
 				}
 				*added = append(*added, surface.Evidence{RuleID: surface.RuleDescriptionTruncated, Kind: kind,
 					Key: evKey, Digest: surface.TextDigest(d)})
 			}
-			m[k] = canon.NormalizeDescription(marked) // a cut can end in whitespace the lockfile trims (D3)
+			m[k] = marked
 		default:
 			m[k] = redactValue(v)
 		}
 	}
 	return m, nil
+}
+
+// redactDescription marks d's tokens and keeps it within surface.MaxDescription, until another
+// pass would change nothing. A marker is longer than most tokens, so marking can push the text to
+// the limit, and a cut there can leave the start of another token at the end. buildCut says that
+// Build cut d. cut reports that a cut tail was marked or text was dropped; from then on the text
+// counts as cut, as it does for the next reader, who sees the record of it.
+func redactDescription(d string, buildCut bool) (out string, cut bool, err error) {
+	for range maxRedactPasses {
+		atLimit := len(d) >= surface.MaxDescription-3 // Build cuts on a rune boundary, ≤3 bytes short
+		marked, tail, truncated := secrets.MarkLimit(d, buildCut || cut || atLimit, surface.MaxDescription)
+		cut = cut || tail || truncated
+		marked = canon.NormalizeDescription(marked) // a cut can end in whitespace the lockfile trims (D3)
+		if marked == d {
+			return d, cut, nil
+		}
+		d = marked
+	}
+	return "", false, fmt.Errorf("a description still changes after %d redaction passes", maxRedactPasses)
 }
 
 // redactValue marks every string of v in place and returns v (a string, marked); object keys

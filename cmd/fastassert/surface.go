@@ -67,7 +67,7 @@ func newSurfaceFlags() (*flag.FlagSet, *surfaceFlags) {
 
 // runSurface implements `fastassert surface --stdin` (S3, S11, S13). Exit codes: 0 written or
 // printed, 2 flag or stdin-format error or a run ID that does not match the run marker, 3 bad
-// page data or an I/O error, 4 a cap or an unsafe path.
+// page data or an I/O error, 4 a cap, an unsafe path or a known secret redaction must not rewrite.
 func runSurface(args []string, stdin io.Reader, stdout, stderr io.Writer, getwd func() (string, error), getenv func(string) string) int {
 	fs, fl := newSurfaceFlags()
 	useStdin, role, view, write, printOut := &fl.stdin, &fl.role, &fl.view, &fl.write, &fl.print
@@ -127,7 +127,11 @@ func runSurface(args []string, stdin io.Reader, stdout, stderr io.Writer, getwd 
 		return 2
 	}
 
-	f, out, err := surface.BuildEncoded(surface.MethodTest, *role, *view, env.runID, env.producer, env.server, env.pages)
+	f, out, err := surface.BuildSealed(surface.MethodTest, *role, *view, env.runID, env.producer, env.server, env.pages,
+		func(f *surface.File) error { return sealSurface(f, nil, stderr) })
+	if errors.Is(err, errRefused) {
+		return 4
+	}
 	if err != nil {
 		var be *surface.BuildError
 		if errors.As(err, &be) {
