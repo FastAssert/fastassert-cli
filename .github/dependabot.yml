@@ -12,3 +12,9 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # CodeQL refuses a run whose init and analyze steps differ in version, so one pull request
+    # bumps every github/codeql-action step (init, analyze, upload-sarif) together.
+    groups:
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"

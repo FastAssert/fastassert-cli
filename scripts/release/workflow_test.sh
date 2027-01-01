@@ -19,6 +19,8 @@
 #     security-events: write, the exact step list (checkout without credentials, setup-go, init and
 #     analyze pinned to one SHA, `go build ./...`), no secrets or continue-on-error; SECURITY.md
 #     links the private reporting form (Scorecard Security-Policy)
+#   - dependabot.yml (cli#15): the github-actions entry groups github/codeql-action*, so one pull
+#     request bumps init, analyze and upload-sarif together (CodeQL refuses a mixed-version run)
 #   - nightly.yml (cli#107): schedule + dispatch only, no write permission, canonical-repo guard,
 #     checkouts of refs/tags/<tag> without credentials, GH_TOKEN on steps only and never in the
 #     job that runs release binaries, rebuild on another image, the exact signer identity, smoke
@@ -35,6 +37,7 @@ NPM="$WF/npm-publish.yml"
 NIGHTLY="$WF/nightly.yml"
 SC="$WF/scorecard.yml"
 CQ="$WF/codeql.yml"
+DB="$ROOT/.github/dependabot.yml"
 GUARD="if: github.event.repository.visibility == 'public' && github.repository == 'FastAssert/fastassert-cli'"
 
 fail() { printf '    %s\n' "$@"; exit 1; }
@@ -154,6 +157,24 @@ test_codeql_analyses_go_on_every_pull_request() {
   grep -xF '          languages: go' "$CQ" >/dev/null || fail "codeql.yml: languages: go"
   grep -xF '          build-mode: manual' "$CQ" >/dev/null || fail "codeql.yml: build-mode: manual"
   grep -xF '          persist-credentials: false' "$CQ" >/dev/null || fail "codeql.yml: checkout without credentials"
+}
+# cli#15: CodeQL refuses a run whose init and analyze steps differ in version, and the test above
+# refuses such a workflow, so a pull request that bumps one github/codeql-action step alone can
+# never go green (pull requests #12 and #14). Dependabot must bump every such step in one pull
+# request.
+test_dependabot_bumps_codeql_action_steps_together() {
+  need "$DB"
+  local entry groups
+  [ "$(sed 's/[[:space:]]*#.*//' "$DB" | grep -c 'github-actions')" = 1 ] \
+    || fail "dependabot.yml: github-actions must be named exactly once, as an entry's package-ecosystem"
+  # The github-actions entry, comments stripped: from its first line up to the next entry.
+  entry="$(sed 's/[[:space:]]*#.*//' "$DB" | awk '/^  - / { on = ($0 == "  - package-ecosystem: github-actions") } on')"
+  [ -n "$entry" ] || fail "dependabot.yml: the github-actions entry must start with '  - package-ecosystem: github-actions'"
+  [ "$(printf '%s\n' "$entry" | grep -c 'codeql-action')" = 2 ] \
+    || fail "dependabot.yml: only the codeql-action group may name codeql-action (an ignore or allow rule for one step splits them)"
+  groups="$(printf '%s\n' "$entry" | awk '$0 == "    groups:" { on = 1; print; next } on && /^    [^ ]/ { on = 0 } on' | grep -v '^[[:space:]]*$')"
+  [ "$groups" = "$(printf '%s\n' '    groups:' '      codeql-action:' '        patterns:' '          - "github/codeql-action*"')" ] \
+    || fail "dependabot.yml: the github-actions entry must have exactly one group, codeql-action, with the single pattern \"github/codeql-action*\"" "$groups"
 }
 # cli#10: Scorecard's Security-Policy check wants linked content; the link is the private form.
 test_security_policy_links_private_reporting() {
