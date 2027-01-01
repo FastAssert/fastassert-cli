@@ -17,8 +17,11 @@ const minValue = 4
 // JSON-escaped (canonical and encoding/json), %q-escaped JSON and JSON-pointer-escaped, and in all
 // of these forms with its line ends normalised and its end trimmed, every occurrence, longest first, so a value inside or overlapping another leaves no tail. A cut fragment is redacted
 // too: a suffix of the text, or of the text before any `"`, that equals a prefix of 4 bytes or
-// more of one of those forms (an error message that cut and quoted the value). Known secret
-// patterns are not redacted here; that is Redact.
+// more of one of those forms (an error message that cut and quoted the value).
+//
+// Known secret patterns are Redact's, which callers run next. But once a value is replaced,
+// Redact no longer recognises a token that held part of it, so when a value is found the tokens
+// of the original text are redacted here too (cli#21).
 func RedactValues(text string, vals map[string]string) string {
 	type form struct{ name, s string }
 	var fs []form
@@ -46,12 +49,12 @@ func RedactValues(text string, vals map[string]string) string {
 		}
 		return fs[i].s < fs[j].s
 	})
-	owner := make([]int32, len(text)) // 0: kept; i+1: covered by fs[i]
+	owner := make([]int32, len(text)) // 0: kept; i+1: covered by labels[i], which starts with fs
 	hit := false
 	mark := func(i, from, to int) {
 		for k := from; k < to; k++ {
 			if owner[k] == 0 {
-				owner[k] = int32(i + 1) //nolint:gosec // G115: i < len(fs), a handful of forms
+				owner[k] = int32(i + 1) //nolint:gosec // G115: a handful of forms and patterns
 			}
 		}
 		hit = true
@@ -69,6 +72,20 @@ func RedactValues(text string, vals map[string]string) string {
 	if !hit {
 		return text
 	}
+	labels := make([]string, len(fs), len(fs)+len(patterns)+1)
+	for i, f := range fs {
+		labels[i] = f.name
+	}
+	tokens := func(name string, spans [][2]int) {
+		for _, x := range spans {
+			mark(len(labels), x[0], x[1])
+		}
+		labels = append(labels, name)
+	}
+	tokens("cut", cutKeySpans(text))
+	for _, p := range patterns {
+		tokens(p.name, p.spans(p.redact, text))
+	}
 	var b strings.Builder
 	for i := 0; i < len(text); {
 		o := owner[i]
@@ -80,7 +97,7 @@ func RedactValues(text string, vals map[string]string) string {
 		for i < len(text) && owner[i] == o {
 			i++
 		}
-		b.WriteString("<redacted:" + fs[o-1].name + ">")
+		b.WriteString("<redacted:" + labels[o-1] + ">")
 	}
 	return b.String()
 }
