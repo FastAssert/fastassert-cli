@@ -75,6 +75,14 @@ func Build(method Method, role, view, runID string, p Producer, srv *Server, pag
 // the entries are kept from each parsed page; the rest of the page is dropped as soon as it is
 // read.
 func BuildEncoded(method Method, role, view, runID string, p Producer, srv *Server, pages Pages) (*File, []byte, error) {
+	return BuildSealed(method, role, view, runID, p, srv, pages, nil)
+}
+
+// BuildSealed is BuildEncoded that calls seal, when it is not nil, on the built File before the
+// one Encode: the command's redaction, which may change f in place (cli#19). Near the value cap a
+// second Encode would cost more memory than the command may use. An error of seal is returned
+// as it is.
+func BuildSealed(method Method, role, view, runID string, p Producer, srv *Server, pages Pages, seal func(*File) error) (*File, []byte, error) {
 	f := &File{Method: method, Role: role, View: view, RunID: runID, Producer: p, Server: srv}
 	if err := validate(f); err != nil {
 		return nil, nil, err
@@ -135,6 +143,11 @@ func BuildEncoded(method Method, role, view, runID string, p Producer, srv *Serv
 		return nil, nil, shapeErr("%v", err)
 	}
 	f.Evidence = ev
+	if seal != nil {
+		if err := seal(f); err != nil {
+			return nil, nil, err
+		}
+	}
 	data, err := Encode(f)
 	if err != nil {
 		if errors.Is(err, ErrTooLarge) {
@@ -223,9 +236,11 @@ func (b *builder) entry(f *File, kind string, raw any) error {
 			if key == "" {
 				return shapeErr("%s entry with an empty key has a description over %d bytes", final, MaxDescription)
 			}
-			e["description"] = cutRunes(s, MaxDescription)
 			b.note(RuleDescriptionTruncated, final, key, textDigest(s))
+			s = cutRunes(s, MaxDescription)
 		}
+		// As Encode writes it, so what reads f first (redaction, cli#19) hashes the file's bytes.
+		e["description"] = canon.NormalizeDescription(s)
 	}
 	switch final {
 	case "tools":

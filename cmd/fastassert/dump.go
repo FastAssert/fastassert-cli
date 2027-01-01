@@ -141,7 +141,7 @@ type dumpRole struct {
 // runDump implements `fastassert dump` (cli#13, D1–D14). Exit codes: 0 written; 2 usage, an
 // unsupported OS, a role dump cannot reproduce, invalid config, PATH or HOME forwarded; 3 a
 // start failure, a protocol error or I/O; 4 sensitive env, CI without --base, a forwarded value
-// in a surface, a cap, a budget, a signal, a containment error or a refused path.
+// in a surface, a known secret redaction must not rewrite, a cap, a budget, a signal, a containment error or a refused path.
 func runDump(args []string, stdout, stderr io.Writer, getwd func() (string, error), getenv func(string) string) int {
 	fl, code := parseDumpFlags(args, stdout, stderr, getenv)
 	if fl == nil {
@@ -293,6 +293,13 @@ func runDump(args []string, stdout, stderr io.Writer, getwd func() (string, erro
 				leak = &[3]string{name, f.Role, where}
 			}
 		}
+		// Redacted after that search, which needs the raw bytes, and before anything is kept
+		// (cli#19). After a leak nothing is written, so nothing is redacted either.
+		if leak == nil {
+			if data, code = sealDump(f, vals, stderr); code != 0 {
+				return code
+			}
+		}
 		// Past a run total the run stops here; a leak, in this role too, is named first, as
 		// when every role lists.
 		total += len(data)
@@ -347,6 +354,28 @@ func runDump(args []string, stdout, stderr io.Writer, getwd func() (string, erro
 		}
 	}
 	return 0
+}
+
+// sealDump redacts a built role (sealSurface) and encodes it again. On a failure it prints why and
+// returns the exit code.
+func sealDump(f *surface.File, vals map[string]string, stderr io.Writer) ([]byte, int) {
+	err := sealSurface(f, vals, stderr)
+	if errors.Is(err, errRefused) {
+		return nil, 4
+	}
+	var data []byte
+	if err == nil {
+		data, err = surface.Encode(f)
+	}
+	if err != nil {
+		code := 2
+		if errors.Is(err, surface.ErrTooLarge) {
+			code = 4
+		}
+		say(stderr, "role %q: %s", f.Role, secrets.RedactValues(err.Error(), vals))
+		return nil, code
+	}
+	return data, 0
 }
 
 // countNote is a role's count line after a write (cli#105 D10): Build puts resources and
