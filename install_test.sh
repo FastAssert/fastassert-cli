@@ -721,6 +721,145 @@ test_off_path_hint() {
   done
 }
 
+# A relative install dir is reported, and put in the PATH hint, as an absolute path: the hint goes
+# into a shell profile, where a relative one would depend on the current directory. "-" and "-x"
+# must not be read as the previous directory or as an option.
+test_relative_install_dir() {
+  local d
+  for SH in "${SHELLS[@]}"; do
+    for d in bin ./bin "a b/bin" - -x; do
+      new_work; make_release || fail "fixture"
+      mkdir "$w/cwd"; cd "$w/cwd" || fail "fixture"
+      run_installer "$PINNED" FASTASSERT_INSTALL_DIR="$d" OLDPWD="$w/home" CDPATH="$w/home"
+      rc_zero
+      cmp -s "$EXPECTED_BIN" "$w/cwd/$d/fastassert" || fail "$d: not installed in $w/cwd/$d" "$(show)"
+      has "installed fastassert v9.9.9 to $w/cwd/${d#./}/fastassert"
+      has "export PATH=\"$w/cwd/${d#./}:\$PATH\""
+      empty_dir "$w/home"
+    done
+  done
+}
+
+# The folder that is checked is the folder installed into, as the system resolves it: in link/../bin
+# the ".." follows the link. A shell's own `cd` would drop "link/.." as text and go elsewhere.
+test_install_dir_dotdot_after_symlink() {
+  local d
+  for SH in "${SHELLS[@]}"; do
+    new_work; make_release || fail "fixture"
+    mkdir -p "$w/cwd/bin" "$w/other/real" "$w/other/bin"; ln -s ../other/real "$w/cwd/link"
+    cd "$w/cwd" || fail "fixture"
+    for d in link/../bin "$w/cwd/link/../bin"; do
+      run_installer "$PINNED" FASTASSERT_INSTALL_DIR="$d"
+      rc_zero; empty_dir "$w/cwd/bin"
+      cmp -s "$EXPECTED_BIN" "$w/other/bin/fastassert" || fail "$d: not installed in other/bin" "$(show)"
+      rm "$w/other/bin/fastassert"
+    done
+    # A current folder reached through a link, whose name the caller's PWD holds.
+    cd "$w/cwd/link" || fail "fixture"
+    run_installer "$PINNED" FASTASSERT_INSTALL_DIR=../new PWD="$w/cwd/link"
+    rc_zero; [ ! -e "$w/cwd/new" ] || fail "installed next to the link" "$(show)"
+    cmp -s "$EXPECTED_BIN" "$w/other/new/fastassert" || fail "../new: not installed in other/new" "$(show)"
+    run_installer "$PINNED" FASTASSERT_INSTALL_DIR=.. PWD="$w/cwd/link"
+    rc_zero; cmp -s "$EXPECTED_BIN" "$w/other/fastassert" || fail "..: not installed in other" "$(show)"
+  done
+}
+
+# In a folder that was deleted, a shell's PWD is empty or whatever the caller passed: a relative
+# install dir would become /<dir>, or a folder somewhere else.
+test_install_dir_current_folder_gone() {
+  local d p
+  for SH in "${SHELLS[@]}"; do
+    for d in fastassert-gone/bin .; do
+      for p in A=b PWD= PWD=. PWD=@/cwd PWD=@/home; do
+        new_work; make_release || fail "fixture"
+        mkdir "$w/cwd"; cd "$w/cwd" || fail "fixture"; rmdir "$w/cwd"
+        run_installer "$PINNED" FASTASSERT_INSTALL_DIR="$d" "${p/@/$w}"
+        [ "$rc" -ne 0 ] || fail "$d, $p: installed from a deleted folder" "$(show)"
+        has "cannot tell the current folder"; empty_dir "$w/home"
+        [ ! -e "$w/cwd" ] || fail "$d, $p: made the deleted folder again" "$(show)"
+        [ ! -s "$w/curl.log" ] || fail "$d, $p: downloaded before refusing" "$(show)"
+      done
+    done
+    run_installer "$PINNED"
+    rc_zero; cmp -s "$EXPECTED_BIN" "$w/out/fastassert" || fail "an absolute folder needs no current one" "$(show)"
+  done
+}
+
+# Tab completion ends a folder with a slash; PATH usually does not.
+test_install_dir_trailing_slash() {
+  local d
+  for SH in "${SHELLS[@]}"; do
+    for d in bin/ ./bin// "@/bin/"; do
+      new_work; make_release || fail "fixture"
+      mkdir "$w/cwd"; cd "$w/cwd" || fail "fixture"
+      run_installer "$PINNED" FASTASSERT_INSTALL_DIR="${d/@/$w/cwd}" PATH="$w/bin:/usr/bin:/bin:$w/cwd/bin"
+      rc_zero; has "installed fastassert v9.9.9 to $w/cwd/bin/fastassert"; lacks "not on your PATH"
+    done
+  done
+}
+
+# A control character in the folder's name could draw a PATH line of its own in the messages.
+test_install_dir_control_character() {
+  local d
+  for SH in "${SHELLS[@]}"; do
+    for d in $'x\ny' $'x\033y' $'x\ry'; do
+      new_work; make_release || fail "fixture"
+      mkdir "$w/$d"; cd "$w/$d" || fail "fixture"
+      run_installer "$PINNED" FASTASSERT_INSTALL_DIR=bin
+      [ "$rc" -ne 0 ] || fail "installed into a folder with a control character" "$(show)"
+      has "control character"; lacks "$d"; empty_dir "$w/$d"
+      [ ! -s "$w/curl.log" ] || fail "downloaded before refusing" "$(show)"
+    done
+    # At the end of the name, where a command substitution would drop it and install elsewhere.
+    run_installer "$PINNED" FASTASSERT_INSTALL_DIR="$w/nl"$'\n'
+    [ "$rc" -ne 0 ] || fail "dropped a newline at the end of the folder's name" "$(show)"
+    has "control character"; [ ! -e "$w/nl" ] || fail "made a folder with another name"
+  done
+}
+
+# The current folder, named in the ways people write it, and a PWD the caller made up.
+test_install_dir_current_folder() {
+  local d
+  for SH in "${SHELLS[@]}"; do
+    for d in . ./; do
+      new_work; make_release || fail "fixture"
+      mkdir "$w/cwd"; cd "$w/cwd" || fail "fixture"
+      run_installer "$PINNED" FASTASSERT_INSTALL_DIR="$d" PWD="$w/home"
+      rc_zero; has "installed fastassert v9.9.9 to $w/cwd/fastassert"; empty_dir "$w/home"
+    done
+  done
+}
+
+# The PATH line is for pasting, and the current folder's name may be someone else's: a name the
+# shell would act on, or that PATH would split, gives no line to paste.
+test_path_hint_never_pastes_code() {
+  local d
+  for SH in "${SHELLS[@]}"; do
+    # shellcheck disable=SC2016 # the names are literal
+    for d in 'x$(id)' 'x`id`' 'x"y' 'x\y' 'x!y' 'a:b'; do
+      new_work; make_release || fail "fixture"
+      mkdir "$w/$d"; cd "$w/$d" || fail "fixture"
+      run_installer "$PINNED" FASTASSERT_INSTALL_DIR=bin
+      rc_zero; has "not on your PATH"; lacks "export PATH="
+      cmp -s "$EXPECTED_BIN" "$w/$d/bin/fastassert" || fail "$d: not installed there" "$(show)"
+    done
+    new_work; make_release || fail "fixture"
+    mkdir "$w/José B"; cd "$w/José B" || fail "fixture"
+    run_installer "$PINNED" FASTASSERT_INSTALL_DIR=bin
+    rc_zero; has "export PATH=\"$w/José B/bin:\$PATH\""
+  done
+}
+
+# A relative install dir already on PATH, also through a symlink, gives no PATH warning.
+test_relative_install_dir_on_path() {
+  for SH in "${SHELLS[@]}"; do
+    new_work; make_release || fail "fixture"
+    mkdir -p "$w/cwd/real"; ln -s real "$w/cwd/bin"; cd "$w/cwd" || fail "fixture"
+    run_installer "$PINNED" FASTASSERT_INSTALL_DIR=bin PATH="$w/bin:/usr/bin:/bin:$w/cwd/bin"
+    rc_zero; lacks "not on your PATH"
+  done
+}
+
 # =============================================================================================
 # Task 6: downloader
 # =============================================================================================
@@ -953,16 +1092,14 @@ test_int_exits_after_cleanup() {
 # Task 8: provenance and next steps
 # =============================================================================================
 
-test_prints_provenance_commands() {
+# One link, not a block of commands nobody reads (cli#9); the security page has the commands.
+test_prints_verify_link() {
   for SH in "${SHELLS[@]}"; do
     new_work; make_release || fail "fixture"
     run_installer "$PINNED"
     rc_zero
-    has "https://github.com/FastAssert/fastassert-cli/releases/download/v9.9.9/fastassert_v9.9.9_linux_amd64.tar.gz"
-    has "gh attestation verify fastassert_v9.9.9_linux_amd64.tar.gz --repo FastAssert/fastassert-cli"
-    has "cosign verify-blob --bundle fastassert_v9.9.9_linux_amd64.tar.gz.sigstore.json"
-    has "--certificate-identity-regexp '^https://github\.com/FastAssert/fastassert-cli/\.github/workflows/release\.yml@refs/tags/v'"
-    has "--certificate-oidc-issuer https://token.actions.githubusercontent.com"
+    has "To check who built it: https://mcp.fastassert.ai/security#verify"
+    lacks "cosign"; lacks "gh attestation"; lacks "sigstore"
   done
 }
 
