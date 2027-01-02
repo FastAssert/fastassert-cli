@@ -99,16 +99,19 @@ older MCP server) is started twice for the first role: the first start detects
 its protocol era. A role listed only in roles: is not dumped. --role picks one
 of these.
 
-A plain dump removes the surface files and marks the run incomplete before it
-starts the server, then writes new ones, so a failed dump leaves none for
-audit. With --role they hold that role only. --crosscheck writes only
-.fastassert/crosscheck/. The server gets PATH, a fresh empty HOME and the
-env: names of fastassert.yaml.
+First, dump checks its flags, config and env: names. After that, a plain dump
+removes the surface files, marks the run incomplete and starts the server, so
+if it fails from there on, none are left for audit. If the checks refuse, or
+.fastassert/surface/ holds something dump did not write, the earlier files
+stay. With --role the files hold that role only.
+--crosscheck writes only .fastassert/crosscheck/. The server gets PATH, a
+fresh empty HOME and the env: names of fastassert.yaml.
 
 The server runs with this job's privileges. The clean environment is hygiene,
 not isolation: the network is not isolated and containment is best-effort.
-On macOS the server can also read this shell's environment, and processes
-that detach (setsid and a double fork) are not tracked and can outlive dump.
+The server may also read the environment of the shell or CI step that runs
+dump, so keep secrets out of it. On macOS, processes that detach (setsid and
+a double fork) are not tracked and can outlive dump.
 
 In CI (CI set), --base is required: fastassert.yaml is read from that commit,
 never from the change. Linux and macOS only in v0.1.`,
