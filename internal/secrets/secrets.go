@@ -46,17 +46,19 @@ type pattern struct {
 // consumes the text before the token, which is never part of an earlier match: no pattern
 // consumes anything after its token. Besides a non-alphanumeric byte, an escape counts, since
 // its last character is a letter or digit: a Go escape (\n, \x00, \u200b; %q prints a control or
-// format rune that way), a JSON pointer escape (~0, ~1, and ~00, ~01 for a raw "~0" or "~1")
-// and a percent escape (%2F, %23). One constant serves Holds, Find, Mark and atBoundary, so the
-// identity refusal refuses whatever Mark hides (cli#72).
+// format rune that way), a JSON pointer escape (~0, ~1, and ~00, ~01 for a raw "~0" or "~1"),
+// a percent escape (%2F, %23) and a terminal control sequence (a colour code). One constant serves
+// Holds, Find, Mark and atBoundary, so the identity refusal refuses whatever Mark hides (cli#72).
 const lead = `(?:^|` + boundary + `)`
 
 // boundary is lead without the start of the string: what may end right before a token.
-const boundary = `[^A-Za-z0-9]|` + goEsc + `|` + ptrEsc
+const boundary = `[^A-Za-z0-9]|` + goEsc + `|` + ptrEsc + `|` + ansiEsc
 
 const (
 	goEsc  = `\\[abfnrtv"\\]|\\x[0-9a-fA-F]{2}|\\u[0-9a-fA-F]{4}|\\U[0-9a-fA-F]{8}`
 	ptrEsc = `~0[01]|~[01]|%[0-9A-Fa-f]{2}`
+	// ansiEsc is a terminal control sequence (CSI: ESC [ 32 m), with ESC raw or written as an escape.
+	ansiEsc = `(?:\x1b|\\x1[bB]|\\u001[bB]|\\U0000001[bB])\[[0-9;:?]{0,64}[A-Za-z]`
 	// ptrEscEsc is ptrEsc escaped once more by a location escaper (~ to ~0, % to %25), as a
 	// finding location escapes a raw key (poisonrule escKey, escToken; canon escapeToken).
 	ptrEscEsc = `~00[01]|%25[0-9A-Fa-f]{2}`
@@ -67,8 +69,9 @@ const (
 // cli#72). Redact may hide more than Holds refuses; never less.
 const printLead = `(?:^|` + boundary + `|` + ptrEscEsc + `)`
 
-// maxBoundary is the longest text boundary matches (a \U escape: 10 bytes).
-const maxBoundary = 10
+// maxBoundary is the longest text boundary matches: a \U escape (10 bytes), "[", 64 parameter bytes
+// and a letter.
+const maxBoundary = 76
 
 // boundaryEnd matches a boundary at the end of a string; printBoundaryEnd also an escape
 // escaped once more (printLead's ptrEscEsc).
@@ -95,6 +98,10 @@ func withUpper(p pattern) pattern {
 // patterns is the closed list, checked in order; the first that matches names the string.
 // Anthropic precedes OpenAI because both start with "sk-".
 var patterns = []pattern{
+	// ghs_<app id>_<JWT>: GitHub's installation tokens since 2026 (Actions' GITHUB_TOKEN too). Apart from
+	// the fixed-length forms: in one regexp its open-ended runs make each of their matches read to the
+	// end of the run (TestTokenStartsAreLinear).
+	token("github-token", `ghs_[A-Za-z0-9]{1,20}_eyJ[A-Za-z0-9_-]{7,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}`, []string{"ghs_"}, false),
 	token("github-token", `(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9]{22}_[A-Za-z0-9]{59}`, []string{"ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_"}, false),
 	token("aws-access-key-id", `(?:AKIA|ASIA)[A-Z0-9]{16}`, []string{"AKIA", "ASIA"}, true),
 	token("slack-token", `xox[abprs]-[A-Za-z0-9-]{10,}`, []string{"xox"}, false),
@@ -241,8 +248,8 @@ var prefixes = [...]string{
 }
 
 // dottedPrefixes are the prefixes of the tokens that hold dots, and maxDots the most dots one has:
-// glpat-<payload>.<version>.<check> and SG.<id>.<secret>.
-var dottedPrefixes = [...]string{"glpat-", "SG."}
+// glpat-<payload>.<version>.<check>, SG.<id>.<secret> and ghs_<app id>_<JWT>.
+var dottedPrefixes = [...]string{"glpat-", "SG.", "ghs_"}
 
 const maxDots = 2
 
@@ -256,8 +263,7 @@ func atPrintBoundary(s string, i int) bool {
 	if i == 0 || !isAlnum(s[i-1]) {
 		return true
 	}
-	w := s[max(0, i-maxBoundary):i]
-	return strings.ContainsAny(w, `\~%`) && printBoundaryEnd.MatchString(w)
+	return mayEndEscape(s[:i]) && printBoundaryEnd.MatchString(s[max(0, i-maxBoundary):i])
 }
 
 // atBoundary reports whether a token may start at s[i]: at the start, or after a boundary as the
@@ -265,14 +271,30 @@ func atPrintBoundary(s string, i int) bool {
 //
 // It is called at every byte of a long token run (Mark's cut tail), so it decides the common
 // cases without the regexp: after a byte that is not a letter or digit it is a boundary, and
-// after a letter or digit it can only be the end of an escape, every one of which starts with
-// a backslash, ~ or % (goEsc, ptrEsc). TestAtBoundaryMatchesPattern holds it to the regexp.
+// after a letter or digit it can only be the end of an escape, which mayEndEscape rules out
+// cheaply. TestAtBoundaryMatchesPattern holds it to the regexp.
 func atBoundary(s string, i int) bool {
 	if i == 0 || !isAlnum(s[i-1]) {
 		return true
 	}
-	w := s[max(0, i-maxBoundary):i]
-	return strings.ContainsAny(w, `\~%`) && boundaryEnd.MatchString(w)
+	return mayEndEscape(s[:i]) && boundaryEnd.MatchString(s[max(0, i-maxBoundary):i])
+}
+
+// mayEndEscape is the cheap test before the boundary regexps: false only when s, which ends in a
+// letter or digit, ends in no escape. Every goEsc, ptrEsc and ptrEscEsc is at most 10 bytes and
+// holds a backslash, ~ or %; an ansiEsc ends in "[", at most 64 parameter bytes and a letter.
+func mayEndEscape(s string) bool {
+	if strings.ContainsAny(s[max(0, len(s)-10):], `\~%`) {
+		return true
+	}
+	i := len(s) - 1
+	if s[i] <= '9' { // a digit, in a long run of them: not read back at each one
+		return false
+	}
+	for n := 0; n < 64 && i > 0 && strings.IndexByte("0123456789;:?", s[i-1]) >= 0; n++ {
+		i--
+	}
+	return i > 0 && s[i-1] == '['
 }
 
 // HoldsPrefix reports whether one of the patterns' fixed prefixes starts at a token boundary

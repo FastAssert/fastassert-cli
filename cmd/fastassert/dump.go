@@ -222,7 +222,7 @@ func runDump(args []string, stdout, stderr io.Writer, getwd func() (string, erro
 	// quoted so a long or hostile --cmd cannot push them off the line. dump --help says more.
 	mac := ""
 	if goos == "darwin" {
-		mac = "; on macOS the server can read this shell's environment and detached processes can outlive dump"
+		mac = "; on macOS detached processes can outlive dump"
 	}
 	// A cut command says so, with the redacted command's length (final review, finding 4).
 	shown := secrets.Redact(secrets.RedactValues(fl.cmd, vals))
@@ -230,7 +230,7 @@ func runDump(args []string, stdout, stderr io.Writer, getwd func() (string, erro
 	if utf8.RuneCountInString(shown) > maxEchoRunes {
 		cut = fmt.Sprintf(" (cut; %d bytes in all)", len(shown))
 	}
-	notef(stderr, "dump: containment is best-effort; network not isolated%s; the server runs with this job's privileges as %q%s (fastassert dump --help says more)",
+	notef(stderr, "dump: containment is best-effort; network not isolated; the server may read this shell's environment%s; the server runs with this job's privileges as %q%s (fastassert dump --help says more)",
 		mac, cutEcho(shown), cut)
 	for _, n := range notes {
 		notef(stderr, "dump: %s", n)
