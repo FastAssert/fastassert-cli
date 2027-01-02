@@ -104,6 +104,32 @@ func TestLockRedactionGolden(t *testing.T) {
 	}
 }
 
+// ghAppToken is a dummy GitHub App installation token in the format of 2026: ghs_<app id>_<JWT>.
+var ghAppToken = "gh" + "s_123456_" + "ey" + "J" + strings.Repeat("aB3-", 9) + "." + "ey" + "J" + strings.Repeat("xY_9", 75) + "." + strings.Repeat("Qz7k", 40)
+
+// TestAuditReportsAppAndColouredToken: GitHub's longer installation token, and a token right after
+// a terminal colour code, are redacted in the lockfile and reported.
+func TestAuditReportsAppAndColouredToken(t *testing.T) {
+	for name, desc := range map[string]string{"app token": "token: " + ghAppToken + ".", "coloured": "token: \x1b[32m" + ghToken + "\x1b[0m"} {
+		dir := t.TempDir()
+		writeRun(t, dir, "r1", sf{role: "viewer", tools: []any{tool("search", desc)}})
+		writeMarker(t, dir, "r1")
+		if code, _, stderr := lockIn(t, dir, noEnv, "--update"); code != 0 {
+			t.Fatalf("%s: lock exit %d: %s", name, code, stderr)
+		}
+		got, err := os.ReadFile(lockPath(dir)) //nolint:gosec // test temp dir
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(string(got), ghToken) || strings.Contains(string(got), ghAppToken[:40]) {
+			t.Errorf("%s: the lockfile holds the token", name)
+		}
+		if code, out, stderr := auditIn(t, dir, noEnv); code != 1 || !strings.Contains(out, "MCP01.secrets.known-token") {
+			t.Errorf("%s: audit exit %d, want 1 and the finding:\n%s%s", name, code, out, stderr)
+		}
+	}
+}
+
 func TestLockUpdateRedactsValue(t *testing.T) {
 	dir := t.TempDir()
 	writeRun(t, dir, "r1", sf{role: "viewer", view: "repos", tools: []any{tool("search", "token: "+ghToken)}})

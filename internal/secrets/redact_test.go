@@ -21,6 +21,7 @@ func bareTokens() []string {
 		cat("sk", "-proj-", rep("aB3-_", 10)),
 		cat("AI", "za", rep("Sy", 17), "Q"),
 		cat("sk", "_live_", rep("4eC39H", 4)),
+		ghAppToken(),
 	}
 }
 
@@ -28,7 +29,7 @@ func bareTokens() []string {
 // \u200b), whose last character is a letter or digit; Redact must still see the boundary.
 func TestRedactEscaped(t *testing.T) {
 	for _, tok := range bareTokens() {
-		for _, pre := range []string{"\n", "\t", "\x00", "\u200b", "\u202e", " ", "\\", "\"", "\xff", "\U0001F600", "\a", "\x7f"} {
+		for _, pre := range []string{"\n", "\t", "\x00", "\u200b", "\u202e", " ", "\\", "\"", "\xff", "\U0001F600", "\a", "\x7f", "\x1b[32m", "\x1b[1;38;5;208m", "\x1b[0K"} {
 			s := fmt.Sprintf("name %q here", "zz"+pre+tok+pre)
 			if r := Redact(s); strings.Contains(r, tok) {
 				t.Errorf("Redact(%s) keeps the token: %s", s, r)

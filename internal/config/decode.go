@@ -15,6 +15,8 @@ import (
 	"unicode/utf8"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/FastAssert/fastassert-cli/internal/secrets"
 )
 
 // Limits of the decode layer.
@@ -192,6 +194,7 @@ func libraryError(err error) error {
 // clip makes a library message safe to print: control and format characters become '?', and it
 // is cut to maxMessage bytes (on a rune boundary) plus an ellipsis.
 func clip(s string) string {
+	s = secrets.Redact(s) // first: the map would break up a colour code before a token, and the cut a long token
 	s = strings.Map(func(r rune) rune {
 		if unicode.IsControl(r) || unicode.Is(unicode.Cf, r) {
 			return '?'

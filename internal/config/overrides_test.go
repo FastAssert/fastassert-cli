@@ -122,3 +122,21 @@ func TestQuoteClipsOnRune(t *testing.T) {
 		t.Errorf("Quote control = %s", got)
 	}
 }
+
+// TestQuoteRedactsBeforeCut: an app token (about 520 characters) pasted into fastassert.yaml is
+// longer than the cut, which would leave its first half in the message.
+func TestQuoteRedactsBeforeCut(t *testing.T) {
+	tok := "gh" + "s_123456_ey" + "J" + strings.Repeat("aB3-", 9) + ".ey" + "J" + strings.Repeat("xY_9", 75) + "." + strings.Repeat("Qz7k", 40)
+	if q := Quote("x=" + tok); q != `"x=<redacted:github-token>"` {
+		t.Errorf("Quote gave %d bytes, want the token redacted", len(q))
+	}
+}
+
+// TestQuoteRedactsBeforeMapping: clip turns ESC into ?, which would leave a token after a colour
+// code looking like the middle of a word.
+func TestQuoteRedactsBeforeMapping(t *testing.T) {
+	tok := "gh" + "p_" + strings.Repeat("Ab3", 12)
+	if q := Quote("x=\x1b[32m" + tok + "\x1b[0m"); strings.Contains(q, tok) {
+		t.Error("Quote kept a token after a colour code")
+	}
+}

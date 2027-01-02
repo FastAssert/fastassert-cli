@@ -3,7 +3,7 @@
 
 FastAssert is the contract lockfile and CI gate for what your MCP server exposes to each agent role.
 
-It records the tool surface your server shows each role in `fastassert.lock`. It fails the build when the surface no longer matches the committed lockfile: a new tool, a looser parameter, a changed description. An intended change is a lockfile diff your reviewers approve. Redaction recognises known key formats (GitHub, AWS, Slack, Anthropic, OpenAI, Google, Stripe, PEM private keys). It does not catch a password inside a `DATABASE_URL` or a bespoke token; keep those out of tool descriptions.
+It records the tool surface your server shows each role in `fastassert.lock`. It fails the build when the surface no longer matches the committed lockfile: a new tool, a looser parameter, a changed description. An intended change is a lockfile diff your reviewers approve. Redaction recognises known key formats (GitHub, GitLab, AWS, Slack, Anthropic, OpenAI, Google, Stripe, npm, Hugging Face, SendGrid, PEM private keys). It does not catch a password inside a `DATABASE_URL` or a bespoke token; keep those out of tool descriptions.
 
 **Status: v0.1. stdio servers only. macOS and Linux; on Windows use WSL (native Windows is planned for v0.1.x).** To check a download's signature and provenance, see [Verify a release](docs/guides/verify-a-release.md). No telemetry: `fastassert` makes no network requests of its own. It reads files, runs git, and starts your server as a child process when you run `dump`.
 
@@ -80,7 +80,7 @@ jobs:
     steps:
       - run: test "$SURFACE" = success
         env: {SURFACE: "${{ needs.surface.result }}"}
-      - run: cd "$RUNNER_TEMP" && npm i --ignore-scripts --no-save fastassert@0.1.2
+      - run: cd "$RUNNER_TEMP" && npm i --ignore-scripts --no-save fastassert@0.1.3
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {fetch-depth: 2, persist-credentials: false}
       - run: rm -rf .fastassert # a PR could commit it as a symlink
@@ -101,6 +101,8 @@ For the gate to bind (a solo personal repo cannot get the CODEOWNERS part):
 ## Exit codes and the full guide
 
 `0` passes. Each command's `--help` lists its exit codes. The full guide is at https://mcp.fastassert.ai/docs.
+
+**Versioning.** Updating within 0.1.x does not turn a passing repository red or change `fastassert.lock` bytes, except for a security fix listed in the changelog, such as a new secret pattern or a closed gap in the gate. Other new rules wait for 0.2.
 
 ## Documents
 
