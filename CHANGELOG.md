@@ -2,6 +2,42 @@
 
 Each release's notes are its `## <tag>` section here; the release workflow refuses a tag without one (`scripts/release/notes.sh`). Every rule change that can turn a previously green gate red, and every change to lockfile bytes, is listed, so a red run after an upgrade can be traced to the upgrade.
 
+## v0.1.3
+
+Fixes for secrets in surface files, runs that fail half-way, and servers that could not be dumped. One new rule, `MCP01.secrets.known-token`, is a security fix; every other new rule waits for v0.2.
+
+**Can turn a green gate red:**
+
+- **A known token in what a client reads** (a description, a default, an example) is now a HIGH finding, `MCP01.secrets.known-token`. Revoke the token and remove it from the server. If it is a placeholder, suppress that location, or use `overrides:`.
+- **Four more token formats are recognised:** npm (`npm_`), GitLab (`glpat-`), Hugging Face (`hf_`) and SendGrid (`SG.`). One of these in a name (tool, prompt, server, role or view), a URI, an object key or a protocol version is refused (exit 4) and cannot be suppressed or overridden, as the older formats already were. `dump` and `surface` now refuse it themselves, for every format, and write no file. Before, only writing the lockfile did: `lock --update`, or an `audit` that adds a missing lockfile or role. So a token of an older format can now stop a CI job that passed.
+- **A known token of any format in the server version, the run ID or the producer** is refused the same way.
+- **A failed or interrupted `dump` no longer leaves the previous run behind.** A later `audit` or `lock --update` exits 2 where it could pass on the old files, and so does `surface --stdin`. Run `dump` again, or delete `.fastassert` before you run the tests again.
+- **A forwarded `env:` value** that the server shows without the spaces or newlines at its end, with changed line endings, or cut by the 64 KiB limit (its first 4 characters are enough) now stops `dump` (exit 4), as the exact value already did.
+- **A tool name over 189 bytes** can be refused (exit 4) when one of the four new prefixes stands in its first 189 bytes, at the start or after a character that is not a letter or digit (a long name with `_npm_` or `_hf_` in it, say): the name is cut there, and may end in part of a token. It already failed with `tool-name-invalid`, so this matters only where that was suppressed, or where no rules run (`--surface-only`, or `audit` in CI without `--base`).
+- **The 32 MiB limit on surface files** now counts redacted text, which can be longer than the token it replaces. A surface just under the limit that holds many tokens can now be refused (exit 4).
+
+**Lockfile bytes:** these change only for a surface that holds one of the four new formats, or a redacted description within about 100 bytes of the 64 KiB limit. Run `lock --update` and review the diff.
+
+**If an older lockfile or surface file holds a token in clear:** revoke the token first, then run `lock --update`. Git history still holds it, and so may CI artifacts that earlier runs uploaded.
+
+**Secrets:** `dump` and `surface` now redact known tokens before they write or print; before, the files in `.fastassert/surface` held the server's text as sent. Error messages no longer end in part of a token.
+
+**`dump`:**
+
+- Servers that answer "Method not found" to `resources/templates/list` (`mcp-server-sqlite`, for one) can be dumped; the list is recorded as empty, with a note. The TypeScript helper, `@fastassert/mcp-test`, stays strict here.
+- `dump --role` says that the surface directory now holds only that role.
+- A server that logs to stdout gets an error that says so: `(logs belong on stderr, not stdout)`.
+- A leftover surface file whose name differs from a role only in letter case is removed, not refused.
+
+**`audit`:**
+
+- `MCP03.poison.encoded-run` no longer reports an entry's own base64 SVG icon.
+- Each expired suppression is named in a note on stderr. The exit code does not change.
+
+**Installer:** it prints one link for checking who built the release, in place of a block of commands, and a relative `FASTASSERT_INSTALL_DIR` now gives a PATH line that works from any folder. It refuses a relative folder when the current folder was deleted, and a path with a control character in it.
+
+**Verify the download:** see [Verify a release](https://github.com/FastAssert/fastassert-cli/blob/v0.1.3/docs/guides/verify-a-release.md).
+
 ## v0.1.2
 
 The npm platform packages (`@fastassert/mcp-cli-<os>-<cpu>`) now carry a short README, saying they are installed by `fastassert` and should not be installed directly, and the project homepage. Built from the same Go source and rules as v0.1.1; only the version string differs. What the release contains: see the [v0.1.0 notes](https://github.com/FastAssert/fastassert-cli/releases/tag/v0.1.0).

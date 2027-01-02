@@ -379,4 +379,5 @@ Addendum D, pre-registered the same way, also FAILED on the per-server line (5 f
 - **Mixed groups:** a harness grouping defect. On one mail server, several different `…url` parameters (block links, a media URL, a CTA URL and two webhook URLs) were folded into one pattern, so 16 audit findings count as 12 and one label covers links the server only stores and webhook URLs it calls. It is MEDIUM and does not touch the HIGH figure. Fixed in cli#21: a group is keyed on the full parameter path.
 - **Held-out labellers:** the Codex and Grok labellers marked more patterns `tp` (61 and 59 of 94) than the Claude labellers (50 to 52).
 - **Addendum D size and survivorship:** 39 HIGH findings against a target of 50 (the large tier yielded 14 candidates); 25 of the 40 servers tried could not list tools offline or did not build.
+- **Changed after these runs (v0.1.3):** the new HIGH rule `known-token` was not part of any sample, and `encoded-run` (MEDIUM) no longer reports an entry's own base64 SVG icon. The numbers above were not measured again.
 - **Rules not covered:** `widened`, `gained-visibility`, `role-removed` and `refresh-needed` need a base lockfile.
