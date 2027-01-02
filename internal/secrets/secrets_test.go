@@ -19,6 +19,11 @@ type fixture struct {
 	neg     []string
 }
 
+// ghAppToken is a dummy GitHub App installation token in the format of 2026: ghs_<app id>_<JWT>.
+func ghAppToken() string {
+	return cat("gh", "s_", "123456", "_", "ey", "J", rep("aB3-", 9), ".", "ey", "J", rep("xY_9", 75), ".", rep("Qz7k", 40), "_w")
+}
+
 func fixtures() []fixture {
 	alnum36 := rep("a1B2", 9)
 	return []fixture{
@@ -28,11 +33,15 @@ func fixtures() []fixture {
 			cat("gh", "u_", alnum36), cat("gh", "s_", alnum36), cat("gh", "r_", alnum36),
 			cat("x_gh", "p_", alnum36),
 			cat("github", "_pat_", rep("A1", 11), "_", rep("b2", 29), "c"),
+			ghAppToken(), cat("x=", ghAppToken(), "."),
+			cat("gh", "s_123456_", "ey", "J", rep("aB3-", 9), ".", rep("xY_9", 20), ".", rep("Qz7k", 10)), // GitHub calls the token opaque: only the header is checked
 		}, []string{
-			cat("gh", "p_", rep("a1", 10)),       // too short
-			cat("gh", "x_", alnum36),             // unknown prefix
-			cat("agh", "p_", alnum36),            // inside a word
-			cat("github", "_pat_", rep("A", 20)), // too short
+			cat("gh", "s_v1_production_us.controller_service.request_count"), // a dotted name, no JWT
+			cat("gh", "s_123456_", "ey", "J", rep("aB3-", 9)),                // no payload or signature
+			cat("gh", "p_", rep("a1", 10)),                                   // too short
+			cat("gh", "x_", alnum36),                                         // unknown prefix
+			cat("agh", "p_", alnum36),                                        // inside a word
+			cat("github", "_pat_", rep("A", 20)),                             // too short
 		}},
 		{"aws-access-key-id", []string{
 			cat("AK", "IA", rep("Z7", 8)),

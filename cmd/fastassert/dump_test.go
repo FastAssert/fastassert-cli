@@ -426,6 +426,7 @@ func TestDumpSensitiveEnv(t *testing.T) {
 	want := []string{
 		"best-effort",
 		"network not isolated",
+		"the server may read this shell's environment",
 		"the server runs with this job's privileges as " + strconv.Quote(cutEcho(fakeCmd("modern"))),
 		`note: role "default" environment: `,
 		"API_TOKEN: forwarded from this job's environment (env:)",
@@ -434,7 +435,7 @@ func TestDumpSensitiveEnv(t *testing.T) {
 		"HOME: a fresh empty directory",
 	}
 	if runtime.GOOS == "darwin" {
-		want = append(want, "on macOS the server can read this shell's environment and detached processes can outlive dump")
+		want = append(want, "on macOS detached processes can outlive dump")
 	}
 	for _, s := range want {
 		if !strings.Contains(errb, s) {
@@ -810,9 +811,9 @@ func injectStartFailure(t *testing.T) {
 func noticeLine(osName, quoted string) string {
 	mac := ""
 	if osName == "darwin" {
-		mac = "; on macOS the server can read this shell's environment and detached processes can outlive dump"
+		mac = "; on macOS detached processes can outlive dump"
 	}
-	return "note: dump: containment is best-effort; network not isolated" + mac +
+	return "note: dump: containment is best-effort; network not isolated; the server may read this shell's environment" + mac +
 		"; the server runs with this job's privileges as " + quoted + " (fastassert dump --help says more)\n"
 }
 
@@ -1068,6 +1069,11 @@ func TestWriteTailRedacts(t *testing.T) {
 	var b bytes.Buffer
 	writeTail(&b, "boot\nusing key "+ghToken+"\n")
 	if strings.Contains(b.String(), ghToken) || !strings.Contains(b.String(), "  | using key ") {
+		t.Errorf("writeTail = %q", b.String())
+	}
+	b.Reset()
+	writeTail(&b, "using key \x1b[32m"+ghToken+"\x1b[0m\nusing key "+ghAppToken+"\n")
+	if strings.Contains(b.String(), ghToken) || strings.Contains(b.String(), ghAppToken[:40]) || strings.Count(b.String(), "<redacted:github-token>") != 2 {
 		t.Errorf("writeTail = %q", b.String())
 	}
 }

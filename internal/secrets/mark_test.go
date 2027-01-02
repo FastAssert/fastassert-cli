@@ -417,7 +417,7 @@ func TestRedactCutKeysIsLinear(t *testing.T) {
 // TestAtPrintBoundaryMatchesPattern (cli#128): atPrintBoundary agrees with printBoundaryEnd (the
 // regexp printLead is built from) after every short lead, escaped escapes included.
 func TestAtPrintBoundaryMatchesPattern(t *testing.T) {
-	for _, lead := range []string{"", "x", "x ", "x%3D", "x%253D", "x%25", "x~0", "x~00", "x~000", "x~001", "x~01", `x\n`, `x\u0041`, "x%2520", "aa~0001"} {
+	for _, lead := range []string{"", "x", "x ", "x%3D", "x%253D", "x%25", "x~0", "x~00", "x~000", "x~001", "x~01", `x\n`, `x\u0041`, "x%2520", "aa~0001", "x\x1b[32m", `x\x1b[32m`, "x[32m"} {
 		s := lead + "k"
 		i := len(lead)
 		want := i == 0 || printBoundaryEnd.MatchString(s[max(0, i-maxBoundary):i])
@@ -443,7 +443,7 @@ func TestMarkDottedGitLabToken(t *testing.T) {
 func TestCutDottedToken(t *testing.T) {
 	sg := cat("S", "G.", rep("aB", 11), ".", rep("c3", 21), "_")
 	gl := cat("gl", "pat-", rep("aB3_", 7), ".01.", "0z1234567")
-	for _, c := range []struct{ tok, prefix string }{{sg, "SG."}, {gl, "glpat-"}} {
+	for _, c := range []struct{ tok, prefix string }{{sg, "SG."}, {gl, "glpat-"}, {ghAppToken(), "ghs_"}} {
 		for n := len(c.prefix); n < len(c.tok); n++ {
 			s := "see " + c.tok[:n]
 			if got, want := MarkCut(s, true), "see "+c.prefix+ellipsis+"cut"; got != want {
@@ -473,6 +473,8 @@ func TestDropCutToken(t *testing.T) {
 		cat("text gh", "p_abc"):                 "text ",
 		cat("dsn://u:gh", "p_abc"):              "dsn://u:",
 		cat("text S", "G.", rep("aB", 11), "."): "text ",
+		"text " + ghAppToken()[:250]:            "text ",
+		"text \x1b[31m" + cat("gh", "p_abc"):    "text \x1b[31m",
 		"plain text":                            "plain text",
 		cat("xyzgh", "p_abc"):                   cat("xyzgh", "p_abc"),
 		"":                                      "",
