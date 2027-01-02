@@ -31,11 +31,6 @@ REPO="FastAssert/fastassert-cli"
 PINNED_VERSION=''
 PINNED_SUMS_SHA256=''
 
-# Who signs releases: the release workflow of this repo, on a v* tag, through GitHub's OIDC issuer.
-# Printed in the cosign command below, and published on the security page.
-SIGNER_IDENTITY_REGEXP='^https://github\.com/FastAssert/fastassert-cli/\.github/workflows/release\.yml@refs/tags/v'
-OIDC_ISSUER='https://token.actions.githubusercontent.com'
-
 log()  { printf '%s\n' "$*"; }
 err()  { printf 'error: %s\n' "$*" >&2; }
 die()  { err "$*"; exit 1; }
@@ -287,6 +282,32 @@ main() {
     die "HOME is not set, so there is no default install directory. Re-run with FASTASSERT_INSTALL_DIR=<a writable directory>."
   fi
 
+  bindir="$(choose_bindir)"
+  while [ "$bindir" != / ] && [ "${bindir%/}" != "$bindir" ]; do bindir="${bindir%/}"; done
+  # Absolute, since the PATH line goes into a shell profile, and so that "-x" is no option. Joined as
+  # text, not with `cd`: that reads link/../bin differently from mkdir and the checks below. The
+  # shell sets PWD itself at the start, but where the current folder was deleted PWD is empty or
+  # whatever the caller passed, and `pwd -P` prints nothing. bash 3.2 also keeps a caller's PWD=".".
+  case "$bindir" in
+    /*) ;;
+    *)
+      _cwd=''
+      case "${PWD:-}" in /*) _cwd="$(pwd -P 2>/dev/null)" || _cwd='' ;; esac
+      if [ -z "$_cwd" ]; then
+        die "cannot tell the current folder (deleted, or not readable?). Re-run from another folder, or with FASTASSERT_INSTALL_DIR=<an absolute path>."
+      fi
+      case "$bindir" in
+        .) bindir="$PWD" ;;
+        *) bindir="${PWD%/}/${bindir#./}" ;;
+      esac
+      ;;
+  esac
+  # The messages below print this name, and the current folder's may be someone else's.
+  # The variable is checked too: $(choose_bindir) drops a newline at its end.
+  case "${FASTASSERT_INSTALL_DIR:-}${bindir}" in
+    *[[:cntrl:]]*) die "the install directory's path holds a control character. Re-run with FASTASSERT_INSTALL_DIR=<another directory>." ;;
+  esac
+
   require_downloader
   require_sha_tool
 
@@ -345,7 +366,6 @@ main() {
     || die "could not extract a regular 'fastassert' file from ${archive}. Nothing was installed."
   chmod +x "${tmp}/x/fastassert"
 
-  bindir="$(choose_bindir)"
   mkdir -p "$bindir" 2>/dev/null || true
   if [ ! -d "$bindir" ]; then
     die "${bindir} is not a directory. Re-run with FASTASSERT_INSTALL_DIR=<a writable directory>."
@@ -381,20 +401,19 @@ main() {
 
   if ! on_path "$bindir"; then
     log ""
-    log "${bindir} is not on your PATH. Add it:"
-    log "    export PATH=\"${bindir}:\$PATH\""
+    # No line to paste if the shell would act on a character in it, or PATH would split it.
+    case "$bindir" in
+      *[\"\$\`\\!:]*) log "${bindir} is not on your PATH." ;;
+      *)
+        log "${bindir} is not on your PATH. Add it:"
+        log "    export PATH=\"${bindir}:\$PATH\""
+        ;;
+    esac
   fi
 
-  # The installer checks SHA256SUMS against its pin; these let anyone also check who built it.
+  # The installer checks SHA256SUMS against its pin; the page has the commands that check the signer.
   log ""
-  log "To verify provenance yourself (optional):"
-  log "    curl -fsSLO ${base}/${archive}"
-  log "    curl -fsSLO ${base}/${archive}.sigstore.json"
-  log "    gh attestation verify ${archive} --repo ${REPO}"
-  log "    cosign verify-blob --bundle ${archive}.sigstore.json \\"
-  log "      --certificate-identity-regexp '${SIGNER_IDENTITY_REGEXP}' \\"
-  log "      --certificate-oidc-issuer ${OIDC_ISSUER} \\"
-  log "      ${archive}"
+  log "To check who built it: https://mcp.fastassert.ai/security#verify"
   log ""
   log "Next: run 'fastassert version' to check the install."
 }
